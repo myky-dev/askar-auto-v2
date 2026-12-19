@@ -1,0 +1,521 @@
+import { type Manager } from "./managers";
+
+export type CarStatus = "available" | "in_transit" | "reserved" | "sold";
+export type OriginCountry = "dubai" | "korea" | "usa" | "china";
+export type CarLocation = "bishkek" | "osh" | "in_transit";
+
+export type TransitInfo = {
+  step: 0 | 1 | 2 | 3; // 0: Purchased, 1: Port loading, 2: In transit to KG, 3: Arrived
+  progress: number; // 0..100
+  etaDays: number;
+  etaDateRu: string;
+  etaDateKg: string;
+  destination: "bishkek" | "osh";
+  currentPointRu: string;
+  currentPointKg: string;
+};
+
+export type Car = {
+  id: string;
+  lot: string;
+  brand: string;
+  model: string;
+  year: number;
+  priceUsd: number;
+  status: CarStatus;
+  origin: OriginCountry;
+  location: CarLocation;
+  engineRu: string;
+  engineKg: string;
+  transmissionRu: string;
+  transmissionKg: string;
+  driveRu: string;
+  driveKg: string;
+  mileageKm: number;
+  colorRu: string;
+  colorKg: string;
+  customsCleared: boolean;
+  vin: string;
+  expertNoteRu: string;
+  expertNoteKg: string;
+  managerId: Manager["id"];
+  images: string[];
+  transit?: TransitInfo;
+  createdOrder: number; // Higher = newer in catalog
+};
+
+export const PHOTO_PRESETS = [
+  { id: "camry-75", label: "Toyota Camry 75 (Белый)" },
+  { id: "camry-80", label: "Toyota Camry 80 (Серебро)" },
+  { id: "kia-k5", label: "Kia K5 GT-Line (Серый)" },
+  { id: "sonata-dn8", label: "Hyundai Sonata DN8 (Чёрный)" },
+  { id: "palisade", label: "Hyundai Palisade (Графит)" },
+  { id: "prado-250", label: "Land Cruiser Prado 250 (Песок)" },
+  { id: "corolla-cross", label: "Toyota Corolla Cross (Серебро)" },
+  { id: "carnival", label: "Kia Carnival Hi-Limousine (Белый)" },
+  { id: "lexus-rx350", label: "Lexus RX 350 F-Sport (Белый)" },
+  { id: "bmw-530i", label: "BMW 530i M-Sport (Белый)" },
+  { id: "mercedes-e300", label: "Mercedes E300 AMG (Чёрный)" },
+  { id: "li-auto-l7", label: "Li Auto L7 Max (Серебро)" },
+  { id: "zeekr-001", label: "Zeekr 001 (Графит)" },
+  { id: "byd-song-plus", label: "BYD Song Plus (Серый)" },
+] as const;
+
+export function makeCarImages(slug: string): string[] {
+  return [
+    `/images/cars/${slug}/front.webp`,
+    `/images/cars/${slug}/rear.webp`,
+    `/images/cars/${slug}/side.webp`,
+    `/images/cars/${slug}/interior.webp`,
+  ];
+}
+
+// Status distribution: 7 available, 4 in_transit, 1 reserved, 2 sold = 14 cars total
+export const INITIAL_CARS: Car[] = [
+  {
+    id: "camry-75",
+    lot: "#AA-1041",
+    brand: "Toyota",
+    model: "Camry 75",
+    year: 2023,
+    priceUsd: 23400,
+    status: "available",
+    origin: "dubai",
+    location: "bishkek",
+    engineRu: "2.5 Бензин",
+    engineKg: "2.5 Бензин",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 28000,
+    colorRu: "Белый жемчуг",
+    colorKg: "Бермет ак",
+    customsCleared: true,
+    vin: "4T1K61AK8PU741041",
+    expertNoteRu:
+      "Родной окрас, один владелец в ОАЭ. Полный комплект из 2 ключей, чистый салон без потёртостей, свежая диагностика в Бишкеке.",
+    expertNoteKg:
+      "Боёгу заводдон, БАЭде бир гана ээси болгон. 2 ачкыч толук, салону таза, Бишкекте толук диагностикадан өткөн.",
+    managerId: "askar",
+    images: makeCarImages("camry-75"),
+    createdOrder: 14,
+  },
+  {
+    id: "camry-80",
+    lot: "#AA-1042",
+    brand: "Toyota",
+    model: "Camry 80 Hybrid",
+    year: 2025,
+    priceUsd: 29800,
+    status: "in_transit",
+    origin: "china",
+    location: "in_transit",
+    engineRu: "2.0 Гибрид",
+    engineKg: "2.0 Гибрид",
+    transmissionRu: "Вариатор e-CVT",
+    transmissionKg: "Вариатор e-CVT",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 1200,
+    colorRu: "Серебристый металлик",
+    colorKg: "Күмүш металлик",
+    customsCleared: false,
+    vin: "LVGCA92E0SG104208",
+    expertNoteRu:
+      "Новое поколение XV80, заводской фотоотчёт перед погрузкой. Расход 4.5 л/100 км, панорамная крыша, адаптивный круиз-контроль.",
+    expertNoteKg:
+      "Жаңы XV80 мууну, жүктөөдөн мурунку заводдук фотоотчёт бар. 100 км'ге 4.5 л сарптайт, панорамалык чатыр, адаптивдик круиз.",
+    managerId: "timur",
+    images: makeCarImages("camry-80"),
+    transit: {
+      step: 2,
+      progress: 75,
+      etaDays: 9,
+      etaDateRu: "29 дек",
+      etaDateKg: "29-дек",
+      destination: "bishkek",
+      currentPointRu: "Кашгар — автовоз в КР",
+      currentPointKg: "Кашгар — КРга автовоздо",
+    },
+    createdOrder: 13,
+  },
+  {
+    id: "kia-k5",
+    lot: "#AA-1043",
+    brand: "Kia",
+    model: "K5 GT-Line",
+    year: 2023,
+    priceUsd: 21800,
+    status: "available",
+    origin: "korea",
+    location: "bishkek",
+    engineRu: "2.0 Бензин",
+    engineKg: "2.0 Бензин",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 34500,
+    colorRu: "Стальной серый",
+    colorKg: "Болот боз",
+    customsCleared: true,
+    vin: "KNAG641ABPA104312",
+    expertNoteRu:
+      "Проверена по базе Encar: без ДТП и замен деталей. Камеры 360°, вентиляция и подогрев сидений, проекция на лобовое стекло.",
+    expertNoteKg:
+      "Encar базасы боюнча текшерилген: кырсыксыз, деталдары алмашкан эмес. 360° камера, отургучтарды муздатуу жана жылытуу, проекция.",
+    managerId: "askar",
+    images: makeCarImages("kia-k5"),
+    createdOrder: 12,
+  },
+  {
+    id: "sonata-dn8",
+    lot: "#AA-1044",
+    brand: "Hyundai",
+    model: "Sonata DN8",
+    year: 2022,
+    priceUsd: 18500,
+    status: "available",
+    origin: "korea",
+    location: "osh",
+    engineRu: "2.0 Бензин",
+    engineKg: "2.0 Бензин",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 41000,
+    colorRu: "Глубокий чёрный",
+    colorKg: "Терең кара",
+    customsCleared: true,
+    vin: "KMHL341ABNA104419",
+    expertNoteRu:
+      "Светлый кожаный салон в отличном состоянии. Полностью растаможена, доступна к осмотру и тест-драйву в филиале Ош.",
+    expertNoteKg:
+      "Ачык түстүү булгаары салон эң жакшы абалда. Бажыдан толук өткөн, Ош филиалында көрүүгө жана тест-драйвга даяр.",
+    managerId: "nurlan",
+    images: makeCarImages("sonata-dn8"),
+    createdOrder: 11,
+  },
+  {
+    id: "palisade",
+    lot: "#AA-1045",
+    brand: "Hyundai",
+    model: "Palisade Calligraphy",
+    year: 2023,
+    priceUsd: 39500,
+    status: "available",
+    origin: "korea",
+    location: "bishkek",
+    engineRu: "2.2 Дизель",
+    engineKg: "2.2 Дизель",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Полный (HTRAC)",
+    driveKg: "Толук (HTRAC)",
+    mileageKm: 24800,
+    colorRu: "Тёмный графит",
+    colorKg: "Караңгы графит",
+    customsCleared: true,
+    vin: "KM8R5DHE0PU104588",
+    expertNoteRu:
+      "Максимальная комплектация Calligraphy, 7 мест, стёганая кожа Nappa, двойное остекление, капитанские кресла второго ряда.",
+    expertNoteKg:
+      "Эң толук Calligraphy комплектациясы, 7 орундуу, Nappa булгаарысы, эки кабат айнек, экинчи катарда капитандык отургучтар.",
+    managerId: "askar",
+    images: makeCarImages("palisade"),
+    createdOrder: 10,
+  },
+  {
+    id: "prado-250",
+    lot: "#AA-1046",
+    brand: "Toyota",
+    model: "Land Cruiser Prado 250",
+    year: 2024,
+    priceUsd: 62900,
+    status: "in_transit",
+    origin: "dubai",
+    location: "in_transit",
+    engineRu: "2.7 Бензин",
+    engineKg: "2.7 Бензин",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Полный (4WD)",
+    driveKg: "Толук (4WD)",
+    mileageKm: 850,
+    colorRu: "Песочный Heritage",
+    colorKg: "Кум түстүү Heritage",
+    customsCleared: false,
+    vin: "JTEBR3FJ8R5104621",
+    expertNoteRu:
+      "Абсолютно новый Prado 250 из официальной поставки ОАЭ. Идёт закрытым автовозом, доступно предварительное бронирование по договору.",
+    expertNoteKg:
+      "БАЭден расмий жеткирилген жаңы Prado 250. Жабык автовоздо келе жатат, келишим боюнча алдын ала бронь коюуга болот.",
+    managerId: "askar",
+    images: makeCarImages("prado-250"),
+    transit: {
+      step: 1,
+      progress: 50,
+      etaDays: 14,
+      etaDateRu: "3 янв",
+      etaDateKg: "3-янв",
+      destination: "bishkek",
+      currentPointRu: "Порт Бендер-Аббас — погрузка",
+      currentPointKg: "Бендер-Аббас порту — жүктөлүүдө",
+    },
+    createdOrder: 9,
+  },
+  {
+    id: "corolla-cross",
+    lot: "#AA-1047",
+    brand: "Toyota",
+    model: "Corolla Cross",
+    year: 2024,
+    priceUsd: 22900,
+    status: "available",
+    origin: "dubai",
+    location: "osh",
+    engineRu: "1.8 Гибрид",
+    engineKg: "1.8 Гибрид",
+    transmissionRu: "Вариатор e-CVT",
+    transmissionKg: "Вариатор e-CVT",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 11200,
+    colorRu: "Серебристо-серый",
+    colorKg: "Күмүш-боз",
+    customsCleared: true,
+    vin: "JTNADACB7R3104709",
+    expertNoteRu:
+      "Экономичный городской кроссовер без окрасов. Бесключевой доступ, Apple CarPlay, светодиодная оптика, готов к переоформлению в Оше.",
+    expertNoteKg:
+      "Үнөмдүү шаардык кроссовер, боёгу жок. Ачкычсыз кирүү, Apple CarPlay, LED жарыктар, Ошто кайра каттоого даяр.",
+    managerId: "nurlan",
+    images: makeCarImages("corolla-cross"),
+    createdOrder: 8,
+  },
+  {
+    id: "carnival",
+    lot: "#AA-1048",
+    brand: "Kia",
+    model: "Carnival Hi-Limousine",
+    year: 2023,
+    priceUsd: 41200,
+    status: "reserved",
+    origin: "korea",
+    location: "bishkek",
+    engineRu: "2.2 Дизель",
+    engineKg: "2.2 Дизель",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 19400,
+    colorRu: "Белый перламутр",
+    colorKg: "Бермет ак",
+    customsCleared: true,
+    vin: "KNANE81ABPA104833",
+    expertNoteRu:
+      "Временно забронирован клиентом до 23 декабря. Можем подобрать аналогичную комплектацию Hi-Limousine из Кореи под заказ.",
+    expertNoteKg:
+      "Кардар тарабынан 23-декабрга чейин брондолгон. Кореядан ушул сыяктуу Hi-Limousine буйрутма менен таап бере алабыз.",
+    managerId: "askar",
+    images: makeCarImages("carnival"),
+    createdOrder: 7,
+  },
+  {
+    id: "lexus-rx350",
+    lot: "#AA-1049",
+    brand: "Lexus",
+    model: "RX 350 F-Sport",
+    year: 2023,
+    priceUsd: 54500,
+    status: "available",
+    origin: "usa",
+    location: "bishkek",
+    engineRu: "2.4 Турбо",
+    engineKg: "2.4 Турбо",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Полный (AWD)",
+    driveKg: "Толук (AWD)",
+    mileageKm: 21600,
+    colorRu: "Copper Crest",
+    colorKg: "Copper Crest",
+    customsCleared: true,
+    vin: "2T2BAMCA8PC104952",
+    expertNoteRu:
+      "Лёгкий Carfax (замена бампера), безопасность вся заводская. Акустика Mark Levinson, панорамная крыша, 21\" диски F-Sport.",
+    expertNoteKg:
+      "Жеңил Carfax (бампер алмашкан), коопсуздук жаздыкчалары заводдон. Mark Levinson аудио, панорама, 21\" F-Sport дисктери.",
+    managerId: "timur",
+    images: makeCarImages("lexus-rx350"),
+    createdOrder: 6,
+  },
+  {
+    id: "bmw-530i",
+    lot: "#AA-1050",
+    brand: "BMW",
+    model: "530i M-Sport",
+    year: 2022,
+    priceUsd: 37900,
+    status: "sold",
+    origin: "korea",
+    location: "bishkek",
+    engineRu: "2.0 Турбо",
+    engineKg: "2.0 Турбо",
+    transmissionRu: "Автомат ZF8",
+    transmissionKg: "Автомат ZF8",
+    driveRu: "Задний",
+    driveKg: "Арткы",
+    mileageKm: 32000,
+    colorRu: "Mineral White",
+    colorKg: "Mineral White",
+    customsCleared: true,
+    vin: "WBA13BJ09NC105044",
+    expertNoteRu:
+      "Выдан клиенту в Бишкеке. Оригинальный M-пакет, лазерная оптика, Harman Kardon. Доступны похожие лоты в Корее.",
+    expertNoteKg:
+      "Бишкекте кардарга тапшырылды. Оригинал M-пакет, лазердик жарыктар, Harman Kardon. Кореяда окшош лоттор бар.",
+    managerId: "askar",
+    images: makeCarImages("bmw-530i"),
+    createdOrder: 5,
+  },
+  {
+    id: "mercedes-e300",
+    lot: "#AA-1051",
+    brand: "Mercedes-Benz",
+    model: "E300 AMG Line",
+    year: 2022,
+    priceUsd: 42400,
+    status: "in_transit",
+    origin: "usa",
+    location: "in_transit",
+    engineRu: "2.0 Турбо",
+    engineKg: "2.0 Турбо",
+    transmissionRu: "Автомат 9G",
+    transmissionKg: "Автомат 9G",
+    driveRu: "Полный (4MATIC)",
+    driveKg: "Толук (4MATIC)",
+    mileageKm: 31500,
+    colorRu: "Obsidian Black",
+    colorKg: "Obsidian Black",
+    customsCleared: false,
+    vin: "W1KZF8EB5NB105176",
+    expertNoteRu:
+      "Чистый Carfax, без страховых случаев. Пакет AMG Line, аудио Burmester, доводчики дверей, круговой обзор 360°.",
+    expertNoteKg:
+      "Таза Carfax, камсыздандыруу окуялары жок. AMG Line пакети, Burmester аудио, эшик доводчиктери, 360° камера.",
+    managerId: "timur",
+    images: makeCarImages("mercedes-e300"),
+    transit: {
+      step: 2,
+      progress: 80,
+      etaDays: 6,
+      etaDateRu: "26 дек",
+      etaDateKg: "26-дек",
+      destination: "bishkek",
+      currentPointRu: "Тбилиси — финальный этап в КР",
+      currentPointKg: "Тбилиси — КРга акыркы этап",
+    },
+    createdOrder: 4,
+  },
+  {
+    id: "li-auto-l7",
+    lot: "#AA-1052",
+    brand: "Li Auto",
+    model: "L7 Max",
+    year: 2024,
+    priceUsd: 45900,
+    status: "available",
+    origin: "china",
+    location: "bishkek",
+    engineRu: "1.5 Гибрид (EREV)",
+    engineKg: "1.5 Гибрид (EREV)",
+    transmissionRu: "Автомат",
+    transmissionKg: "Автомат",
+    driveRu: "Полный (AWD)",
+    driveKg: "Толук (AWD)",
+    mileageKm: 4200,
+    colorRu: "Pearl Silver",
+    colorKg: "Бермет күмүш",
+    customsCleared: true,
+    vin: "HLX14B127R1105290",
+    expertNoteRu:
+      "Передан мастер-аккаунт, русский язык прошит. Пневмоподвеска, массаж всех сидений, задний кинотеатр, запас хода 1100 км.",
+    expertNoteKg:
+      "Мастер-аккаунт өткөрүлүп берилет, орус тили орнотулган. Пневмоподвеска, баардык отургучта массаж, арткы экран, 1100 км жүрүү запасы.",
+    managerId: "timur",
+    images: makeCarImages("li-auto-l7"),
+    createdOrder: 3,
+  },
+  {
+    id: "zeekr-001",
+    lot: "#AA-1053",
+    brand: "Zeekr",
+    model: "001",
+    year: 2024,
+    priceUsd: 38600,
+    status: "in_transit",
+    origin: "china",
+    location: "in_transit",
+    engineRu: "Электро 100 кВт⋅ч",
+    engineKg: "Электро 100 кВт⋅ч",
+    transmissionRu: "Редуктор",
+    transmissionKg: "Редуктор",
+    driveRu: "Полный (AWD)",
+    driveKg: "Толук (AWD)",
+    mileageKm: 900,
+    colorRu: "Оранжевый металлик",
+    colorKg: "Кызгылт сары металлик",
+    customsCleared: false,
+    vin: "L6T7942E7R0105362",
+    expertNoteRu:
+      "Рестайлинг 2024 с 800V архитектурой, 789 л.с. и пневмоподвеской. Направляется напрямую в южный филиал в Оше.",
+    expertNoteKg:
+      "800V архитектурасы, 789 а.к. жана пневмоподвескасы бар 2024 рестайлинг. Оштогу түштүк филиалга түз келе жатат.",
+    managerId: "nurlan",
+    images: makeCarImages("zeekr-001"),
+    transit: {
+      step: 2,
+      progress: 70,
+      etaDays: 11,
+      etaDateRu: "31 дек",
+      etaDateKg: "31-дек",
+      destination: "osh",
+      currentPointRu: "КПП Иркештам — очередь на границе",
+      currentPointKg: "Эркечтам өткөрүү пункту",
+    },
+    createdOrder: 2,
+  },
+  {
+    id: "byd-song-plus",
+    lot: "#AA-1054",
+    brand: "BYD",
+    model: "Song Plus Champion",
+    year: 2024,
+    priceUsd: 24200,
+    status: "sold",
+    origin: "china",
+    location: "osh",
+    engineRu: "1.5 Гибрид (DM-i)",
+    engineKg: "1.5 Гибрид (DM-i)",
+    transmissionRu: "E-CVT",
+    transmissionKg: "E-CVT",
+    driveRu: "Передний",
+    driveKg: "Алдыңкы",
+    mileageKm: 1800,
+    colorRu: "Time Gray",
+    colorKg: "Time Gray",
+    customsCleared: true,
+    vin: "LGXCE6CB4R0105411",
+    expertNoteRu:
+      "Продан в филиале Ош за 2 дня после публикации в сторис. Под заказ из Китая доставим за 18–22 дня.",
+    expertNoteKg:
+      "Стористе жарыялангандан кийин Ош филиалында 2 күндө сатылды. Кытайдан буйрутма менен 18–22 күндө жеткирип беребиз.",
+    managerId: "nurlan",
+    images: makeCarImages("byd-song-plus"),
+    createdOrder: 1,
+  },
+];
