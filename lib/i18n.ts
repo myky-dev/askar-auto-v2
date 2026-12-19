@@ -105,6 +105,13 @@ export type Dictionary = {
     trackingEta: (date: string) => string;
     trackingPort: string;
     steps: [string, string, string, string];
+    stepDone: string;
+    stepCurrent: string;
+    stepPending: string;
+    copyPhone: string;
+    phoneCopied: string;
+    dialNow: string;
+    directLine: string;
     specsTitle: string;
     specLabels: {
       year: string;
@@ -289,9 +296,16 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       notFoundTitle: "Автомобиль не найден",
       notFoundDesc: "Возможно, лот был удалён или ссылка устарела.",
       trackingTitle: "Доставка в Кыргызстан",
-      trackingEta: (date) => `Ориентир: ${date}`,
+      trackingEta: (date) => `Ориентир · ${date}`,
       trackingPort: "Текущая точка",
       steps: ["Выкуплена", "Погрузка в порту", "В пути в КР", "Прибытие"],
+      stepDone: "Пройден",
+      stepCurrent: "Сейчас",
+      stepPending: "Ожидается",
+      copyPhone: "Скопировать",
+      phoneCopied: "Номер скопирован",
+      dialNow: "Набрать",
+      directLine: "Прямая линия",
       specsTitle: "Характеристики",
       specLabels: {
         year: "Год выпуска",
@@ -477,9 +491,16 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       notFoundTitle: "Унаа табылган жок",
       notFoundDesc: "Мүмкүн, лот өчүрүлгөн же шилтеме эскирген.",
       trackingTitle: "Кыргызстанга жеткирүү",
-      trackingEta: (date) => `Болжол: ${date}`,
+      trackingEta: (date) => `Болжол · ${date}`,
       trackingPort: "Учурдагы жери",
       steps: ["Сатып алынды", "Портто жүктөлдү", "КРга жолдо", "Келиши"],
+      stepDone: "Өттү",
+      stepCurrent: "Азыр",
+      stepPending: "Күтүлүүдө",
+      copyPhone: "Көчүрүү",
+      phoneCopied: "Номур көчүрүлдү",
+      dialNow: "Чалуу",
+      directLine: "Түз байланыш",
       specsTitle: "Мүнөздөмөлөрү",
       specLabels: {
         year: "Чыккан жылы",

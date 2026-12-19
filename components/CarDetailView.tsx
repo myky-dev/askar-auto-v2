@@ -12,7 +12,6 @@ import {
   Heart,
   Maximize2,
   Phone,
-  Plane,
   Share2,
   ShieldCheck,
   X,
@@ -53,9 +52,15 @@ export function CarDetailView({ id }: { id: string }) {
       : null;
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
+  const [mobileCallOpen, setMobileCallOpen] = useState(false);
+  const [phoneCopiedState, setPhoneCopiedState] = useState(false);
 
   useEffect(() => {
     setActiveIndex(0);
+    setCallOpen(false);
+    setMobileCallOpen(false);
+    setPhoneCopiedState(false);
   }, [id]);
 
   useEffect(() => {
@@ -274,38 +279,33 @@ export function CarDetailView({ id }: { id: string }) {
                 />
               </AnimatePresence>
 
-              {/* Status pill top-left */}
+              {/* Status pill top-left — unified calm 6px static dot */}
               <div className="absolute top-3 left-3 z-10 pointer-events-none">
-                <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold">
+                <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11.5px] font-medium tracking-[-0.005em]">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      car.status === "available"
+                        ? "bg-[#10B981]"
+                        : car.status === "in_transit"
+                        ? "bg-[#F59E0B]"
+                        : car.status === "reserved"
+                        ? "bg-[#2563EB]"
+                        : "bg-[#6B7280]"
+                    }`}
+                  />
                   {car.status === "available" && (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-[#10B981] status-dot-live" />
-                      <span>
-                        {t.statuses.available} • {locationLabel}
-                      </span>
-                    </>
+                    <span>
+                      {t.statuses.available} · {locationLabel}
+                    </span>
                   )}
                   {car.status === "in_transit" && (
-                    <>
-                      <Plane strokeWidth={2} className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FBBF24]" />
-                      <span>
-                        {t.statuses.in_transit}
-                        {car.transit ? ` • ${t.card.approxDays(car.transit.etaDays)}` : ""}
-                      </span>
-                    </>
+                    <span>
+                      {t.statuses.in_transit}
+                      {car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}
+                    </span>
                   )}
-                  {car.status === "reserved" && (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
-                      <span>{t.statuses.reserved}</span>
-                    </>
-                  )}
-                  {car.status === "sold" && (
-                    <>
-                      <span className="w-2 h-2 rounded-full bg-[#6B7280]" />
-                      <span>{t.statuses.sold}</span>
-                    </>
-                  )}
+                  {car.status === "reserved" && <span>{t.statuses.reserved}</span>}
+                  {car.status === "sold" && <span>{t.statuses.sold}</span>}
                 </div>
               </div>
 
@@ -349,20 +349,27 @@ export function CarDetailView({ id }: { id: string }) {
               </div>
             </div>
 
-            {/* Thumbnail Rail */}
+            {/* Thumbnail Rail — mathematically concentric outer corners (26 - 6 = 20px) */}
             {totalImgs > 1 && (
               <div className="grid grid-cols-4 gap-1.5 mt-1.5">
                 {car.images.map((src, idx) => {
                   const active = idx === safeIdx;
+                  const isFirst = idx === 0;
+                  const isLast = idx === totalImgs - 1;
+                  const radiusClass = isFirst
+                    ? "rounded-bl-[20px] rounded-tl-[10px] rounded-r-[10px]"
+                    : isLast
+                    ? "rounded-br-[20px] rounded-tr-[10px] rounded-l-[10px]"
+                    : "rounded-[10px]";
                   return (
                     <button
                       key={src}
                       type="button"
                       onClick={() => setActiveIndex(idx)}
-                      className={`relative aspect-[16/10] rounded-[14px] overflow-hidden cursor-pointer transition-all ${
+                      className={`relative aspect-[16/10] ${radiusClass} overflow-hidden cursor-pointer transition-all duration-200 ${
                         active
-                          ? "ring-2 ring-[var(--accent-primary)] opacity-100"
-                          : "opacity-60 hover:opacity-90"
+                          ? "ring-[1.5px] ring-[var(--accent-primary)] ring-offset-1 ring-offset-[var(--bg-card)] opacity-100"
+                          : "opacity-55 hover:opacity-90"
                       }`}
                     >
                       <img
@@ -377,36 +384,140 @@ export function CarDetailView({ id }: { id: string }) {
             )}
           </div>
 
-          {/* 4-Step Delivery Tracker for In-Transit Cars */}
+          {/* Architectural Delivery Tracker — single continuous rail, zero pastel boxes */}
           {car.status === "in_transit" && car.transit && (
-            <div className="showroom-card rounded-[26px] p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-[#F59E0B]/14 text-[#D97706] dark:text-[#FBBF24] flex items-center justify-center">
-                    <Plane strokeWidth={1.8} className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <h2 className="font-display font-bold text-[16px] text-[var(--text-primary)]">
-                      {t.detail.trackingTitle}
-                    </h2>
-                    <p className="text-[12.5px] text-[var(--text-secondary)]">
-                      {t.detail.trackingPort}:{" "}
-                      <span className="text-[var(--text-primary)] font-medium">
-                        {lang === "kg"
-                          ? car.transit.currentPointKg
-                          : car.transit.currentPointRu}
-                      </span>
-                    </p>
+            <section
+              aria-label={t.detail.trackingTitle}
+              className="showroom-card rounded-[26px] p-5 sm:p-6"
+            >
+              {/* Clean Editorial Header */}
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="font-display font-bold text-[17px] leading-snug text-[var(--text-primary)]">
+                    {t.detail.trackingTitle}
+                  </h2>
+                  <p className="text-[13px] text-[var(--text-secondary)] mt-0.5 leading-snug">
+                    {lang === "kg"
+                      ? car.transit.currentPointKg
+                      : car.transit.currentPointRu}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-mono-tabular font-bold text-[19px] leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+                    {car.transit.progress}%
+                  </div>
+                  <div className="font-mono-tabular text-[11.5px] text-[var(--text-tertiary)] mt-1 whitespace-nowrap">
+                    {t.detail.trackingEta(
+                      lang === "kg" ? car.transit.etaDateKg : car.transit.etaDateRu
+                    )}
                   </div>
                 </div>
-                <span className="font-mono-tabular text-[12px] font-semibold px-3 py-1 rounded-full bg-[#F59E0B]/14 text-[#B45309] dark:text-[#FBBF24]">
-                  {t.detail.trackingEta(
-                    lang === "kg" ? car.transit.etaDateKg : car.transit.etaDateRu
-                  )}
-                </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {/* Desktop Horizontal Continuous Rail */}
+              <div className="hidden sm:block relative mt-7">
+                {/* Base hairline track aligned vertically to node centers (10px) */}
+                <div
+                  aria-hidden="true"
+                  className="absolute top-[9px] left-0 right-0 h-[2px] rounded-full bg-[var(--border-hairline)]"
+                />
+                {/* Filled progress rail */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${Math.min(
+                      100,
+                      Math.max(0, (car.transit.step / 3) * 100)
+                    )}%`,
+                  }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute top-[9px] left-0 h-[2px] rounded-full bg-[var(--accent-primary)]"
+                />
+
+                <div className="relative grid grid-cols-4 gap-3">
+                  {t.detail.steps.map((stepLabel, idx) => {
+                    const done = idx < car.transit!.step;
+                    const current = idx === car.transit!.step;
+                    const displayLabel =
+                      idx === 3
+                        ? `${
+                            car.transit!.destination === "osh"
+                              ? t.locations.osh
+                              : t.locations.bishkek
+                          } · ${
+                            lang === "kg"
+                              ? car.transit!.etaDateKg
+                              : car.transit!.etaDateRu
+                          }`
+                        : stepLabel;
+                    const stateCaption = done
+                      ? t.detail.stepDone
+                      : current
+                      ? t.detail.stepCurrent
+                      : t.detail.stepPending;
+
+                    return (
+                      <div key={stepLabel} className="flex flex-col items-start">
+                        <div className="h-[20px] flex items-center bg-[var(--bg-card)] pr-2">
+                          {done ? (
+                            <span className="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] inline-flex items-center justify-center">
+                              <Check strokeWidth={2.4} className="w-3 h-3" />
+                            </span>
+                          ) : current ? (
+                            <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.5px] border-[#F59E0B] inline-flex items-center justify-center">
+                              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                            </span>
+                          ) : (
+                            <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-tertiary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-medium">
+                              {idx + 1}
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={`mt-3 text-[13px] font-semibold leading-snug ${
+                            done || current
+                              ? "text-[var(--text-primary)]"
+                              : "text-[var(--text-tertiary)]"
+                          }`}
+                        >
+                          {displayLabel}
+                        </p>
+                        <span
+                          className={`mt-0.5 text-[11.5px] ${
+                            current
+                              ? "text-[#B45309] dark:text-[#FBBF24] font-medium"
+                              : "text-[var(--text-tertiary)]"
+                          }`}
+                        >
+                          {stateCaption}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Mobile Vertical Architectural Timeline */}
+              <div className="sm:hidden relative mt-5 pl-7 space-y-4">
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[9px] top-2.5 bottom-2.5 w-[2px] rounded-full bg-[var(--border-hairline)]"
+                />
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ height: 0 }}
+                  animate={{
+                    height: `${Math.min(
+                      100,
+                      Math.max(0, (car.transit.step / 3) * 100)
+                    )}%`,
+                  }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute left-[9px] top-2.5 w-[2px] rounded-full bg-[var(--accent-primary)] origin-top"
+                  style={{ maxHeight: "calc(100% - 20px)" }}
+                />
+
                 {t.detail.steps.map((stepLabel, idx) => {
                   const done = idx < car.transit!.step;
                   const current = idx === car.transit!.step;
@@ -416,60 +527,61 @@ export function CarDetailView({ id }: { id: string }) {
                           car.transit!.destination === "osh"
                             ? t.locations.osh
                             : t.locations.bishkek
-                        } (${
+                        } · ${
                           lang === "kg"
                             ? car.transit!.etaDateKg
                             : car.transit!.etaDateRu
-                        })`
+                        }`
                       : stepLabel;
+                  const stateCaption = done
+                    ? t.detail.stepDone
+                    : current
+                    ? t.detail.stepCurrent
+                    : t.detail.stepPending;
 
                   return (
                     <div
                       key={stepLabel}
-                      className={`rounded-[18px] p-3 border transition-colors ${
-                        current
-                          ? "bg-[#F59E0B]/10 border-[#F59E0B]/35"
-                          : done
-                          ? "bg-[#10B981]/8 border-[#10B981]/25"
-                          : "bg-[var(--bg-control)] border-[var(--border-hairline)]"
-                      }`}
+                      className="relative flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span
-                          className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-mono-tabular font-bold ${
-                            done
-                              ? "bg-[#10B981] text-white"
-                              : current
-                              ? "bg-[#F59E0B] text-white status-dot-live"
-                              : "bg-[var(--bg-card)] text-[var(--text-tertiary)] border border-[var(--border-hairline)]"
-                          }`}
-                        >
-                          {done ? <Check strokeWidth={2.5} className="w-3.5 h-3.5" /> : idx + 1}
-                        </span>
-                      </div>
-                      <p
-                        className={`text-[12.5px] font-semibold leading-snug ${
+                      <span className="absolute -left-7 top-1/2 -translate-y-1/2">
+                        {done ? (
+                          <span className="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] inline-flex items-center justify-center">
+                            <Check strokeWidth={2.4} className="w-3 h-3" />
+                          </span>
+                        ) : current ? (
+                          <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.5px] border-[#F59E0B] inline-flex items-center justify-center">
+                            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                          </span>
+                        ) : (
+                          <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-tertiary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-medium">
+                            {idx + 1}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={`text-[13.5px] font-semibold ${
                           done || current
                             ? "text-[var(--text-primary)]"
-                            : "text-[var(--text-secondary)]"
+                            : "text-[var(--text-tertiary)]"
                         }`}
                       >
                         {displayLabel}
-                      </p>
+                      </span>
+                      <span
+                        className={`text-[11.5px] shrink-0 ${
+                          current
+                            ? "text-[#B45309] dark:text-[#FBBF24] font-medium"
+                            : "text-[var(--text-tertiary)]"
+                        }`}
+                      >
+                        {stateCaption}
+                      </span>
                     </div>
                   );
                 })}
               </div>
-
-              <div className="mt-4 h-[4px] w-full rounded-full bg-[#F59E0B]/16 overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${car.transit.progress}%` }}
-                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full rounded-full bg-[#F59E0B]"
-                />
-              </div>
-            </div>
+            </section>
           )}
 
           {/* Specs Grid + VIN Copy */}
@@ -602,14 +714,68 @@ export function CarDetailView({ id }: { id: string }) {
                   <WhatsAppIcon className="w-5 h-5" />
                   <span>{t.detail.writeWhatsapp}</span>
                 </motion.a>
-                <motion.a
+                <motion.button
+                  type="button"
                   whileTap={TAP_SCALE}
-                  href={telHref}
-                  className="w-full h-11 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                  onClick={() => setCallOpen((v) => !v)}
+                  aria-expanded={callOpen}
+                  className="w-full h-11 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Phone strokeWidth={1.7} className="w-4 h-4" />
                   <span>{t.detail.call}</span>
-                </motion.a>
+                </motion.button>
+
+                <AnimatePresence initial={false}>
+                  {callOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={APPLE_SPRING}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-1 p-3.5 rounded-[18px] bg-[var(--bg-control)] border border-[var(--border-hairline)]">
+                        <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-tertiary)]">
+                          {t.detail.directLine} ·{" "}
+                          {manager.branch === "bishkek"
+                            ? t.locations.bishkek
+                            : t.locations.osh}
+                        </div>
+                        <div className="mt-1 font-mono-tabular font-bold text-[18px] tracking-[-0.02em] text-[var(--text-primary)] select-all">
+                          {manager.phone}
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          <motion.button
+                            type="button"
+                            whileTap={TAP_SCALE}
+                            onClick={() => {
+                              handleCopy(manager.phone, t.detail.phoneCopied);
+                              setPhoneCopiedState(true);
+                              window.setTimeout(() => setPhoneCopiedState(false), 1800);
+                            }}
+                            className="h-9 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--border-card-hover)] text-[12.5px] font-semibold text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            {phoneCopiedState ? (
+                              <Check strokeWidth={2.2} className="w-3.5 h-3.5 text-[#10B981]" />
+                            ) : (
+                              <Copy strokeWidth={1.7} className="w-3.5 h-3.5" />
+                            )}
+                            <span>
+                              {phoneCopiedState ? "OK" : t.detail.copyPhone}
+                            </span>
+                          </motion.button>
+                          <a
+                            href={telHref}
+                            className="h-9 px-3 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+                          >
+                            <Phone strokeWidth={1.7} className="w-3.5 h-3.5" />
+                            <span>{t.detail.dialNow}</span>
+                          </a>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               <button
@@ -639,8 +805,71 @@ export function CarDetailView({ id }: { id: string }) {
         </section>
       )}
 
-      {/* Mobile Floating Liquid Glass Bottom Dock */}
-      <div className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex justify-center pointer-events-none">
+      {/* Mobile Floating Liquid Glass Bottom Dock + Interactive Call Sheet */}
+      <div className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex flex-col items-center gap-2 pointer-events-none">
+        <AnimatePresence>
+          {mobileCallOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={APPLE_SPRING}
+              className="pointer-events-auto liquid-glass-popover w-full max-w-[420px] rounded-[24px] p-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src={assetUrl(manager.avatar)}
+                    alt={manager.name}
+                    className="w-10 h-10 rounded-full object-cover object-top shrink-0 border border-[var(--border-hairline)]"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-display font-bold text-[14px] text-[var(--text-primary)] truncate">
+                      {lang === "kg" ? manager.nameKg : manager.name}
+                    </div>
+                    <div className="font-mono-tabular text-[13px] font-semibold text-[var(--text-secondary)]">
+                      {manager.phone}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileCallOpen(false)}
+                  aria-label="Close"
+                  className="w-8 h-8 rounded-full bg-[var(--bg-control)] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <X strokeWidth={1.8} className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleCopy(manager.phone, t.detail.phoneCopied);
+                    setPhoneCopiedState(true);
+                    window.setTimeout(() => setPhoneCopiedState(false), 1800);
+                  }}
+                  className="h-10 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13px] font-semibold text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {phoneCopiedState ? (
+                    <Check strokeWidth={2.2} className="w-4 h-4 text-[#10B981]" />
+                  ) : (
+                    <Copy strokeWidth={1.7} className="w-4 h-4" />
+                  )}
+                  <span>{phoneCopiedState ? "OK" : t.detail.copyPhone}</span>
+                </button>
+                <a
+                  href={telHref}
+                  className="h-10 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
+                >
+                  <Phone strokeWidth={1.7} className="w-4 h-4" />
+                  <span>{t.detail.call}</span>
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div className="pointer-events-auto liquid-glass-scrolled rounded-full pl-4 pr-2 py-2 flex items-center justify-between gap-3 w-full max-w-[420px]">
           <div className="min-w-0">
             <div className="font-mono-tabular font-bold text-[17px] leading-none text-[var(--text-primary)]">
@@ -651,13 +880,19 @@ export function CarDetailView({ id }: { id: string }) {
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <a
-              href={telHref}
+            <button
+              type="button"
+              onClick={() => setMobileCallOpen((v) => !v)}
               aria-label={t.detail.call}
-              className="w-10 h-10 rounded-full bg-[var(--bg-control)] border border-[var(--border-hairline)] text-[var(--text-primary)] inline-flex items-center justify-center"
+              aria-expanded={mobileCallOpen}
+              className={`w-10 h-10 rounded-full border inline-flex items-center justify-center cursor-pointer transition-colors ${
+                mobileCallOpen
+                  ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] border-transparent"
+                  : "bg-[var(--bg-control)] border-[var(--border-hairline)] text-[var(--text-primary)]"
+              }`}
             >
               <Phone strokeWidth={1.7} className="w-4 h-4" />
-            </a>
+            </button>
             <a
               href={waHref}
               target="_blank"

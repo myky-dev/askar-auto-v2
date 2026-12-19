@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, MapPin, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, MapPin, ShieldCheck, X } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { VerifiedBadge, WhatsAppIcon } from "./BrandIcons";
 import {
@@ -16,7 +16,7 @@ import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
 import { assetUrl } from "@/lib/assets";
 
 export function VerifyPhoneModal() {
-  const { isVerifyModalOpen, closeVerifyModal, verifyPrefill, lang, t } = useApp();
+  const { isVerifyModalOpen, closeVerifyModal, verifyPrefill, lang, t, showToast } = useApp();
   const [phone, setPhone] = useState("");
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<Manager | null>(null);
@@ -191,7 +191,7 @@ export function VerifyPhoneModal() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18 }}
-                    className="rounded-[20px] bg-[var(--bg-control)] border border-[var(--border-hairline)] px-4 py-3.5"
+                    className="rounded-[18px] bg-[var(--bg-control)] border border-[var(--border-hairline)] px-4 py-3.5"
                   >
                     <p className="text-[12.5px] text-[var(--text-secondary)]">
                       {t.verifyModal.idleHint}
@@ -223,7 +223,7 @@ export function VerifyPhoneModal() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: -8 }}
                     transition={APPLE_SPRING}
-                    className="rounded-[22px] bg-[#10B981]/10 border border-[#10B981]/30 p-4"
+                    className="rounded-[18px] bg-[#10B981]/10 border border-[#10B981]/25 p-3.5"
                   >
                     <div className="flex items-center gap-2 text-[#059669] dark:text-[#34D399] font-semibold text-[13px]">
                       <CheckCircle2 strokeWidth={2} className="w-4 h-4 shrink-0" />
@@ -232,40 +232,60 @@ export function VerifyPhoneModal() {
                     <p className="text-[12px] text-[var(--text-secondary)] mt-1">
                       {t.verifyModal.verifiedDesc}
                     </p>
-                    <div className="mt-3.5 flex items-center gap-3 p-3 rounded-[16px] bg-[var(--bg-card)] border border-[var(--border-hairline)]">
+                    <div className="mt-3 flex items-center gap-3 p-2.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)]">
                       <img
                         src={assetUrl(result.avatar)}
                         alt={result.name}
-                        className="w-12 h-12 rounded-full object-cover object-top shrink-0 border border-[var(--border-hairline)]"
+                        className="w-11 h-11 rounded-full object-cover object-top shrink-0 border border-[var(--border-hairline)]"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-display font-bold text-[14.5px] text-[var(--text-primary)] truncate">
+                          <span className="font-display font-bold text-[14px] text-[var(--text-primary)] truncate">
                             {lang === "kg" ? result.nameKg : result.name}
                           </span>
-                          <VerifiedBadge className="w-4 h-4 shrink-0" />
+                          <VerifiedBadge className="w-3.5 h-3.5 shrink-0" />
                         </div>
-                        <div className="text-[12px] text-[var(--text-secondary)] truncate">
+                        <div className="text-[11.5px] text-[var(--text-secondary)] truncate">
                           {lang === "kg" ? result.roleKg : result.role}
                         </div>
-                        <div className="flex items-center gap-1 text-[11.5px] text-[var(--text-secondary)] mt-0.5 font-mono-tabular">
+                        <div className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)] mt-0.5 font-mono-tabular">
                           <MapPin strokeWidth={1.6} className="w-3 h-3" />
                           <span>
-                            {t.verifyModal.branchLabel}:{" "}
                             {result.branch === "bishkek"
                               ? t.locations.bishkek
                               : t.locations.osh}
                           </span>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(result.phone);
+                          } catch {
+                            const ta = document.createElement("textarea");
+                            ta.value = result.phone;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand("copy");
+                            document.body.removeChild(ta);
+                          }
+                          showToast(t.detail.phoneCopied, "success");
+                        }}
+                        aria-label={t.detail.copyPhone}
+                        title={t.detail.copyPhone}
+                        className="w-9 h-9 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-primary)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                      >
+                        <Copy strokeWidth={1.7} className="w-4 h-4" />
+                      </button>
                       <a
                         href={`https://wa.me/${result.whatsapp}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="WhatsApp"
-                        className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 hover:brightness-95 transition"
+                        className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 hover:brightness-95 transition"
                       >
-                        <WhatsAppIcon className="w-5 h-5" />
+                        <WhatsAppIcon className="w-4.5 h-4.5" />
                       </a>
                     </div>
                   </motion.div>
@@ -276,7 +296,7 @@ export function VerifyPhoneModal() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: -8 }}
                     transition={APPLE_SPRING}
-                    className="rounded-[22px] bg-red-500/10 border border-red-500/30 p-4"
+                    className="rounded-[18px] bg-red-500/10 border border-red-500/25 p-3.5"
                   >
                     <div className="flex items-start gap-2.5 text-red-600 dark:text-red-400">
                       <AlertTriangle strokeWidth={2} className="w-5 h-5 shrink-0 mt-0.5" />

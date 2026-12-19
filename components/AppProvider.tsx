@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { MotionConfig } from "framer-motion";
 import { INITIAL_CARS, type Car, type CarStatus } from "@/data/cars";
 import { type Currency, type Lang } from "@/lib/currency";
 import { DICTIONARY, type Dictionary } from "@/lib/i18n";
@@ -335,7 +336,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <AppContext.Provider value={value}>{children}</AppContext.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useApp() {

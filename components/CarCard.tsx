@@ -7,7 +7,7 @@ import { ArrowRight, Heart } from "lucide-react";
 import { type Car } from "@/data/cars";
 import { getManagerById } from "@/data/managers";
 import { formatNumberSpaces, getPricePair } from "@/lib/currency";
-import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
+import { GRID_SPRING, TAP_SCALE } from "@/lib/motion";
 import { useApp } from "./AppProvider";
 import { WhatsAppIcon } from "./BrandIcons";
 import { CarImageScrubber } from "./CarImageScrubber";
@@ -50,10 +50,10 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
       layout="position"
       initial={{ opacity: 0, y: 12, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
+      exit={{ opacity: 0, transition: { duration: 0.14 } }}
       transition={{
-        ...APPLE_SPRING,
-        delay: Math.min(index * 0.025, 0.2),
+        ...GRID_SPRING,
+        delay: Math.min(index * 0.02, 0.14),
       }}
       className="group showroom-card rounded-[26px] p-1.5 flex flex-col"
     >

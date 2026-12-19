@@ -8,7 +8,7 @@ import { Heart, Moon, Search, ShieldCheck, SlidersHorizontal, Sun } from "lucide
 import { useApp } from "./AppProvider";
 import { VerifiedBadge } from "./BrandIcons";
 import { CommandSearch } from "./CommandSearch";
-import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
+import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
 
 export function FloatingHeader() {
   const {
@@ -22,6 +22,7 @@ export function FloatingHeader() {
     favorites,
     favoritesOnly,
     toggleFavoritesOnly,
+    setSearchQuery,
     openVerifyModal,
   } = useApp();
 
@@ -88,6 +89,7 @@ export function FloatingHeader() {
               href="/"
               onClick={() => {
                 if (favoritesOnly) toggleFavoritesOnly();
+                setSearchQuery("");
               }}
               className="flex items-center gap-2 shrink-0 cursor-pointer"
             >
@@ -131,7 +133,7 @@ export function FloatingHeader() {
                       {active && (
                         <motion.span
                           layoutId="header-lang-pill"
-                          transition={APPLE_SPRING}
+                          transition={PILL_SPRING}
                           className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                         />
                       )}
@@ -165,7 +167,7 @@ export function FloatingHeader() {
                       {active && (
                         <motion.span
                           layoutId="header-currency-pill"
-                          transition={APPLE_SPRING}
+                          transition={PILL_SPRING}
                           className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                         />
                       )}
@@ -284,7 +286,7 @@ export function FloatingHeader() {
                                 {active && (
                                   <motion.span
                                     layoutId="mobile-pref-lang"
-                                    transition={APPLE_SPRING}
+                                    transition={PILL_SPRING}
                                     className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                                   />
                                 )}
@@ -315,7 +317,7 @@ export function FloatingHeader() {
                                 {active && (
                                   <motion.span
                                     layoutId="mobile-pref-currency"
-                                    transition={APPLE_SPRING}
+                                    transition={PILL_SPRING}
                                     className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                                   />
                                 )}
@@ -348,7 +350,7 @@ export function FloatingHeader() {
                                 {active && (
                                   <motion.span
                                     layoutId="mobile-pref-theme"
-                                    transition={APPLE_SPRING}
+                                    transition={PILL_SPRING}
                                     className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                                   />
                                 )}

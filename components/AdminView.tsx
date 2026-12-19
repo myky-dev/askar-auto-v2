@@ -20,7 +20,7 @@ import {
   type OriginCountry,
 } from "@/data/cars";
 import { formatUsd } from "@/lib/currency";
-import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
+import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
 import { assetUrl } from "@/lib/assets";
 import { useApp } from "./AppProvider";
 
@@ -264,7 +264,7 @@ export function AdminView() {
               <div className="flex items-center gap-3 min-w-0">
                 <Link
                   href={`/car/${car.id}`}
-                  className="w-24 aspect-[16/10] rounded-[13px] overflow-hidden shrink-0 bg-[var(--bg-subtle)]"
+                  className="w-24 aspect-[16/10] rounded-[10px] overflow-hidden shrink-0 bg-[var(--bg-subtle)]"
                 >
                   <img
                     src={assetUrl(car.images[0])}
@@ -340,24 +340,30 @@ export function AdminView() {
                 </div>
               </div>
 
-              {/* Right: 1-tap Status Switcher */}
-              <div className="grid grid-cols-4 gap-1 bg-[var(--bg-control)] p-1 rounded-full shrink-0">
+              {/* Right: 1-tap Status Switcher with liquid layoutId glide */}
+              <div className="grid grid-cols-4 gap-0.5 bg-[var(--bg-control)] p-1 rounded-full shrink-0">
                 {STATUS_OPTIONS.map((st) => {
                   const active = car.status === st;
                   return (
-                    <motion.button
+                    <button
                       key={st}
                       type="button"
-                      whileTap={TAP_SCALE}
                       onClick={() => updateCarStatus(car.id, st)}
-                      className={`h-8 px-2 sm:px-3 rounded-full text-[11px] sm:text-[11.5px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+                      className={`relative z-10 h-8 px-2 sm:px-3 rounded-full text-[11px] sm:text-[11.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                         active
-                          ? `${STATUS_STYLE[st].activeBg} ${STATUS_STYLE[st].activeText}`
-                          : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          ? STATUS_STYLE[st].activeText
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId={`admin-status-${car.id}`}
+                          transition={PILL_SPRING}
+                          className={`absolute inset-0 -z-10 rounded-full border ${STATUS_STYLE[st].activeBg}`}
+                        />
+                      )}
                       {t.statuses[st]}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>

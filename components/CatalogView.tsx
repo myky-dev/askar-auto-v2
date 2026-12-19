@@ -14,7 +14,7 @@ import {
   type CarStatus,
   type OriginCountry,
 } from "@/data/cars";
-import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
+import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
 import { useApp } from "./AppProvider";
 import { CarCard } from "./CarCard";
 import {
@@ -189,10 +189,12 @@ export function CatalogView() {
   const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false);
   const desktopFiltersRef = useRef<HTMLDivElement>(null);
   const didMountSync = useRef(false);
+  const skipNextUrlSync = useRef(false);
 
   // React to URL query changes (supports Command Search quick-jumps from "/" or other routes)
   const searchKey = searchParams.toString();
   useEffect(() => {
+    skipNextUrlSync.current = true;
     const pStatus = searchParams.get("status") as CarStatus | "all" | null;
     setStatus(pStatus && VALID_STATUSES.includes(pStatus) ? pStatus : "all");
 
@@ -223,6 +225,10 @@ export function CatalogView() {
   // Sync filters back to URL cleanly without page reload
   useEffect(() => {
     if (!didMountSync.current) return;
+    if (skipNextUrlSync.current) {
+      skipNextUrlSync.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     if (status !== "all") params.set("status", status);
     if (origin !== "all") params.set("origin", origin);
@@ -488,7 +494,7 @@ export function CatalogView() {
                   {active && (
                     <motion.span
                       layoutId="status-pill"
-                      transition={APPLE_SPRING}
+                      transition={PILL_SPRING}
                       className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                     />
                   )}
@@ -528,7 +534,7 @@ export function CatalogView() {
                 {active && (
                   <motion.span
                     layoutId="origin-pill"
-                    transition={APPLE_SPRING}
+                    transition={PILL_SPRING}
                     className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                   />
                 )}
