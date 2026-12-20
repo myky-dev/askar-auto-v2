@@ -5,16 +5,18 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ImagePlus, Phone, X } from "lucide-react";
 import { type OriginCountry } from "@/data/cars";
 import {
-  LEAD_BUDGET_RANGES,
   type ContactMethod,
   type Lead,
   type LeadCity,
 } from "@/data/leads";
+import { formatUsd } from "@/lib/currency";
 import { compressImageFile } from "@/lib/imageUtils";
 import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
+import { clampInt, LIMITS, sanitizeDigits, sanitizePhone, sanitizeText } from "@/lib/sanitize";
 import { canSubmitLead, isValidKgPhone, recordLeadSubmit } from "@/lib/security";
 import { useApp, type RequestTab } from "./AppProvider";
 import { WhatsAppIcon } from "./BrandIcons";
+import { RangeSliderControl } from "./RangeSliderControl";
 
 export function SubmitRequestModal() {
   const {
@@ -53,7 +55,10 @@ export function SubmitRequestModal() {
   // Buy fields
   const [desiredCar, setDesiredCar] = useState("");
   const [origin, setOrigin] = useState<OriginCountry | "any" | "local">("any");
-  const [budgetRange, setBudgetRange] = useState<string>(LEAD_BUDGET_RANGES[1]);
+  const [budgetMin, setBudgetMin] = useState(20000);
+  const [budgetMax, setBudgetMax] = useState(40000);
+  const [buyYearMin, setBuyYearMin] = useState(2020);
+  const [buyYearMax, setBuyYearMax] = useState(2025);
 
   useEffect(() => {
     if (isRequestModalOpen) {
@@ -96,7 +101,7 @@ export function SubmitRequestModal() {
       );
       setPhotos((prev) => [...prev, ...compressed].slice(0, 3));
     } catch {
-      // ignore invalid file
+      setError(t.request.invalidFile);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -151,32 +156,41 @@ export function SubmitRequestModal() {
       return;
     }
 
+    const formattedBudget = `${formatUsd(budgetMin)} – ${formatUsd(budgetMax)}`;
+    const safeYear = clampInt(Number(year), LIMITS.FILTER_YEAR.hardMin, LIMITS.FILTER_YEAR.hardMax, 2022);
+    const safePrice = priceUsd
+      ? clampInt(Number(sanitizeDigits(priceUsd, 6)), LIMITS.CAR_PRICE.min, LIMITS.CAR_PRICE.max, 20000)
+      : undefined;
+    const safeMileage = mileageKm
+      ? clampInt(Number(sanitizeDigits(mileageKm, 7)), 0, LIMITS.FILTER_MILEAGE.hardMax, 0)
+      : undefined;
+
     const created = addLead(
       tab === "sell"
         ? {
             type: "sell",
-            name: name.trim(),
-            phone: phone.trim(),
+            name: sanitizeText(name, 64),
+            phone: sanitizePhone(phone),
             contactMethod,
             city,
-            brand: brand.trim(),
-            model: model.trim(),
-            year: Math.min(2026, Math.max(1998, Number(year) || 2022)),
-            priceUsd: Number(priceUsd.replace(/\D/g, "")) || undefined,
-            mileageKm: Number(mileageKm.replace(/\D/g, "")) || undefined,
+            brand: sanitizeText(brand, 40),
+            model: sanitizeText(model, 60),
+            year: safeYear,
+            priceUsd: safePrice,
+            mileageKm: safeMileage,
             photos: photos.length > 0 ? photos : undefined,
-            comment: comment.trim() || undefined,
+            comment: sanitizeText(comment, LIMITS.MAX_LONG_TEXT) || undefined,
           }
         : {
             type: "buy",
-            name: name.trim(),
-            phone: phone.trim(),
+            name: sanitizeText(name, 64),
+            phone: sanitizePhone(phone),
             contactMethod,
             city,
-            desiredCar: desiredCar.trim(),
+            desiredCar: `${sanitizeText(desiredCar, 80)} (${buyYearMin}–${buyYearMax})`,
             origin,
-            budgetRange,
-            comment: comment.trim() || undefined,
+            budgetRange: formattedBudget,
+            comment: sanitizeText(comment, LIMITS.MAX_LONG_TEXT) || undefined,
           }
     );
 
@@ -367,9 +381,11 @@ export function SubmitRequestModal() {
                             {t.request.yearLabel}
                           </label>
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={4}
                             value={year}
-                            onChange={(e) => setYear(e.target.value)}
+                            onChange={(e) => setYear(sanitizeDigits(e.target.value, 4))}
                             className="w-full h-10 px-3 rounded-[14px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular text-[13.5px] text-[var(--text-primary)] outline-none"
                           />
                         </div>
@@ -378,9 +394,11 @@ export function SubmitRequestModal() {
                             {t.request.priceLabel}
                           </label>
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
                             value={priceUsd}
-                            onChange={(e) => setPriceUsd(e.target.value)}
+                            onChange={(e) => setPriceUsd(sanitizeDigits(e.target.value, 6))}
                             placeholder="23 500"
                             className="w-full h-10 px-3 rounded-[14px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular text-[13.5px] text-[var(--text-primary)] outline-none"
                           />
@@ -390,9 +408,11 @@ export function SubmitRequestModal() {
                             {t.request.mileageLabel}
                           </label>
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={7}
                             value={mileageKm}
-                            onChange={(e) => setMileageKm(e.target.value)}
+                            onChange={(e) => setMileageKm(sanitizeDigits(e.target.value, 7))}
                             placeholder="45 000"
                             className="w-full h-10 px-3 rounded-[14px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular text-[13.5px] text-[var(--text-primary)] outline-none"
                           />
@@ -499,27 +519,46 @@ export function SubmitRequestModal() {
                         </div>
                       </div>
 
-                      <div>
-                        <div className="text-[11.5px] font-medium text-[var(--text-secondary)] mb-1.5">
-                          {t.request.budgetLabel}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {LEAD_BUDGET_RANGES.map((range) => (
-                            <button
-                              key={range}
-                              type="button"
-                              onClick={() => setBudgetRange(range)}
-                              className={`h-8 px-3 rounded-full text-[12px] font-mono-tabular font-medium transition-colors cursor-pointer ${
-                                budgetRange === range
-                                  ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
-                                  : "bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-primary)]"
-                              }`}
-                            >
-                              {range}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      {/* Dual-Thumb Budget Slider + Custom Typed Bounds */}
+                      <RangeSliderControl
+                        mode="range"
+                        label={t.request.budgetRangeLabel}
+                        min={LIMITS.FILTER_PRICE.min}
+                        max={LIMITS.FILTER_PRICE.max}
+                        hardMin={LIMITS.CAR_PRICE.min}
+                        hardMax={LIMITS.FILTER_PRICE.hardMax}
+                        step={1000}
+                        valueMin={budgetMin}
+                        valueMax={budgetMax}
+                        prefix="$"
+                        fromLabel={t.filters.from}
+                        toLabel={t.filters.to}
+                        maxDigits={6}
+                        onChange={(lo, hi) => {
+                          setBudgetMin(lo);
+                          setBudgetMax(hi);
+                        }}
+                      />
+
+                      {/* Dual-Thumb Year Slider + Custom Typed Bounds */}
+                      <RangeSliderControl
+                        mode="range"
+                        label={t.request.yearRangeLabel}
+                        min={LIMITS.FILTER_YEAR.min}
+                        max={LIMITS.FILTER_YEAR.max}
+                        hardMin={LIMITS.FILTER_YEAR.hardMin}
+                        hardMax={LIMITS.FILTER_YEAR.hardMax}
+                        step={1}
+                        valueMin={buyYearMin}
+                        valueMax={buyYearMax}
+                        fromLabel={t.filters.from}
+                        toLabel={t.filters.to}
+                        maxDigits={4}
+                        onChange={(lo, hi) => {
+                          setBuyYearMin(lo);
+                          setBuyYearMax(hi);
+                        }}
+                      />
                     </div>
                   )}
 

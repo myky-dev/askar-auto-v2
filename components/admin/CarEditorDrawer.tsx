@@ -15,6 +15,7 @@ import { type Lead } from "@/data/leads";
 import { assetUrl } from "@/lib/assets";
 import { compressImageFile, generateDemoVin } from "@/lib/imageUtils";
 import { SHEET_SPRING, TAP_SCALE } from "@/lib/motion";
+import { sanitizeDigits, sanitizeVin } from "@/lib/sanitize";
 import { useApp } from "../AppProvider";
 
 type CarEditorDrawerProps = {
@@ -351,10 +352,12 @@ export function CarEditorDrawer({
                       {t.admin.fields.year}
                     </label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
                       required
                       value={year}
-                      onChange={(e) => setYear(e.target.value)}
+                      onChange={(e) => setYear(sanitizeDigits(e.target.value, 4))}
                       className="w-full h-10 px-3.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular text-[13.5px] text-[var(--text-primary)] outline-none"
                     />
                   </div>
@@ -363,10 +366,12 @@ export function CarEditorDrawer({
                       {t.admin.fields.priceUsd}
                     </label>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
                       required
                       value={priceUsd}
-                      onChange={(e) => setPriceUsd(e.target.value)}
+                      onChange={(e) => setPriceUsd(sanitizeDigits(e.target.value, 6))}
                       className="w-full h-10 px-3.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular text-[13.5px] text-[var(--text-primary)] outline-none"
                     />
                   </div>
@@ -488,8 +493,11 @@ export function CarEditorDrawer({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={3}
                       value={etaDays}
-                      onChange={(e) => setEtaDays(e.target.value)}
+                      onChange={(e) => setEtaDays(sanitizeDigits(e.target.value, 3))}
                       placeholder={t.admin.transitDaysPlaceholder}
                       className="h-9 px-3 rounded-[10px] bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono-tabular text-[12.5px] outline-none"
                     />
@@ -558,9 +566,11 @@ export function CarEditorDrawer({
                     {t.admin.fields.mileage}
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={7}
                     value={mileageKm}
-                    onChange={(e) => setMileageKm(e.target.value)}
+                    onChange={(e) => setMileageKm(sanitizeDigits(e.target.value, 7))}
                     className="w-full h-10 px-3 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono-tabular text-[13px] outline-none"
                   />
                 </div>
@@ -570,6 +580,7 @@ export function CarEditorDrawer({
                   </label>
                   <input
                     value={color}
+                    maxLength={40}
                     onChange={(e) => setColor(e.target.value)}
                     className="w-full h-10 px-3 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13px] outline-none"
                   />
@@ -581,7 +592,8 @@ export function CarEditorDrawer({
                   <div className="relative">
                     <input
                       value={vin}
-                      onChange={(e) => setVin(e.target.value)}
+                      maxLength={17}
+                      onChange={(e) => setVin(sanitizeVin(e.target.value))}
                       className="w-full h-10 pl-3 pr-9 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono-tabular text-[12.5px] uppercase outline-none"
                     />
                     <button

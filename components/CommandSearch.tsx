@@ -7,6 +7,7 @@ import { ArrowRight, Plus, Search, ShieldCheck, X } from "lucide-react";
 import { getPricePair } from "@/lib/currency";
 import { assetUrl } from "@/lib/assets";
 import { APPLE_SPRING } from "@/lib/motion";
+import { LIMITS } from "@/lib/sanitize";
 import { getCarHref, useApp } from "./AppProvider";
 
 type CommandSearchProps = {
@@ -339,10 +340,11 @@ export function CommandSearch({
             ref={inputRef}
             type="text"
             value={searchQuery}
+            maxLength={LIMITS.MAX_SEARCH_LEN}
             onFocus={() => setFocused(true)}
             onKeyDown={handleKeyDown}
             onChange={(e) => {
-              setSearchQuery(e.target.value);
+              setSearchQuery(e.target.value.slice(0, LIMITS.MAX_SEARCH_LEN));
               setActiveIndex(-1);
               setFocused(true);
             }}
@@ -421,9 +423,10 @@ export function CommandSearch({
                   ref={inputRef}
                   type="text"
                   value={searchQuery}
+                  maxLength={LIMITS.MAX_SEARCH_LEN}
                   onKeyDown={handleKeyDown}
                   onChange={(e) => {
-                    setSearchQuery(e.target.value);
+                    setSearchQuery(e.target.value.slice(0, LIMITS.MAX_SEARCH_LEN));
                     setActiveIndex(-1);
                   }}
                   placeholder={t.searchPlaceholder}

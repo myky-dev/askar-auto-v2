@@ -25,8 +25,55 @@ export type AuditEntry = {
 };
 
 const SESSION_KEY = "askar_auto_admin_session_v2";
+const LOGIN_FAIL_KEY = "askar_auto_login_failures_v2";
 const LEAD_COOLDOWN_KEY = "askar_auto_lead_last_submit_v2";
 const COOLDOWN_MS = 10_000;
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_MS = 30_000; // 30 seconds after 5 failed attempts
+
+export function checkLoginLockout(): { locked: boolean; remainingSec: number } {
+  try {
+    const raw = sessionStorage.getItem(LOGIN_FAIL_KEY);
+    if (!raw) return { locked: false, remainingSec: 0 };
+    const state = JSON.parse(raw) as { count?: number; lockedUntil?: number };
+    const until = Number(state.lockedUntil || 0);
+    if (until > Date.now()) {
+      return { locked: true, remainingSec: Math.ceil((until - Date.now()) / 1000) };
+    }
+    if (until > 0) {
+      sessionStorage.removeItem(LOGIN_FAIL_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { locked: false, remainingSec: 0 };
+}
+
+export function recordFailedLogin(): { locked: boolean; remainingSec: number; attemptsLeft: number } {
+  try {
+    const raw = sessionStorage.getItem(LOGIN_FAIL_KEY);
+    const prev = raw ? (JSON.parse(raw) as { count?: number; lockedUntil?: number }) : {};
+    const count = (Number(prev.count) || 0) + 1;
+    if (count >= MAX_LOGIN_ATTEMPTS) {
+      const lockedUntil = Date.now() + LOCKOUT_MS;
+      sessionStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify({ count, lockedUntil }));
+      return { locked: true, remainingSec: Math.ceil(LOCKOUT_MS / 1000), attemptsLeft: 0 };
+    }
+    sessionStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify({ count, lockedUntil: 0 }));
+    return { locked: false, remainingSec: 0, attemptsLeft: MAX_LOGIN_ATTEMPTS - count };
+  } catch {
+    return { locked: false, remainingSec: 0, attemptsLeft: MAX_LOGIN_ATTEMPTS };
+  }
+}
+
+export function resetLoginFailures(): void {
+  try {
+    sessionStorage.removeItem(LOGIN_FAIL_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 /**
  * Demo credentials (for showcase only — in production, replace with
@@ -101,10 +148,15 @@ export function loadAdminSession(): AdminSession | null {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AdminSession;
-    if (parsed && parsed.username && parsed.displayName && parsed.role) {
-      return parsed;
+    if (!parsed || !parsed.username || !parsed.displayName || !parsed.role) {
+      return null;
     }
-    return null;
+    const signedAt = Date.parse(parsed.signedInAt || "");
+    if (!Number.isFinite(signedAt) || Date.now() - signedAt > SESSION_TTL_MS) {
+      sessionStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

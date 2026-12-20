@@ -5,6 +5,7 @@ import { Download, FileSpreadsheet, Lock, RotateCcw, ShieldCheck, Upload } from 
 import { formatLeadTime } from "@/data/leads";
 import { downloadCsvFile, exportCarsCsv, exportLeadsCsv } from "@/lib/csvExport";
 import { formatKgs } from "@/lib/currency";
+import { sanitizeDecimal } from "@/lib/sanitize";
 import { useApp } from "../AppProvider";
 
 export function SettingsPanel({
@@ -98,11 +99,12 @@ export function SettingsPanel({
           </p>
           <div className="flex items-center gap-2 pt-1">
             <input
-              type="number"
-              step="0.1"
+              type="text"
+              inputMode="decimal"
+              maxLength={6}
               disabled={!isOwner}
               value={rateDraft}
-              onChange={(e) => setRateDraft(e.target.value)}
+              onChange={(e) => setRateDraft(sanitizeDecimal(e.target.value, 6))}
               className="w-32 h-10 px-3.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] focus:border-[var(--accent-primary)] font-mono-tabular font-semibold text-[14.5px] outline-none disabled:opacity-60"
             />
             {isOwner && (

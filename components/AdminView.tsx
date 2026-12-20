@@ -21,6 +21,7 @@ import { type Lead } from "@/data/leads";
 import { assetUrl } from "@/lib/assets";
 import { formatUsd } from "@/lib/currency";
 import { PILL_SPRING, TAP_SCALE } from "@/lib/motion";
+import { LIMITS, sanitizeDigits } from "@/lib/sanitize";
 import {
   clearAdminSession,
   loadAdminSession,
@@ -326,7 +327,8 @@ export function AdminView() {
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                maxLength={LIMITS.MAX_SEARCH_LEN}
+                onChange={(e) => setQuery(e.target.value.slice(0, LIMITS.MAX_SEARCH_LEN))}
                 placeholder={t.admin.searchPlaceholder}
                 className="w-full h-9.5 pl-9 pr-8 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] focus:border-[var(--border-card-hover)] text-[13px] outline-none"
               />
@@ -426,9 +428,11 @@ export function AdminView() {
                         {isEditing ? (
                           <div className="flex items-center gap-1">
                             <input
-                              type="number"
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
                               value={priceDraft}
-                              onChange={(e) => setPriceDraft(e.target.value)}
+                              onChange={(e) => setPriceDraft(sanitizeDigits(e.target.value, 6))}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") commitPriceEdit(car.id);
                                 if (e.key === "Escape") setEditingPriceId(null);

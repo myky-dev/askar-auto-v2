@@ -61,6 +61,13 @@ export type Dictionary = {
     origin: string;
     location: string;
     budget: string;
+    priceRange: string;
+    mileage: string;
+    anyMileage: string;
+    from: string;
+    to: string;
+    upToKm: (n: string) => string;
+    rangeFmt: (a: string, b: string) => string;
     anyBudget: string;
     upTo: (amount: string) => string;
     year: string;
@@ -137,6 +144,9 @@ export type Dictionary = {
     originAny: string;
     originLocal: string;
     budgetLabel: string;
+    budgetRangeLabel: string;
+    yearRangeLabel: string;
+    invalidFile: string;
     cityLabel: string;
     cityOther: string;
     photosLabel: string;
@@ -254,6 +264,7 @@ export type Dictionary = {
     loginPass: string;
     loginBtn: string;
     loginError: string;
+    loginLocked: (sec: number) => string;
     demoOwner: string;
     demoOsh: string;
     logout: string;
@@ -424,9 +435,16 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       origin: "Страна вывоза",
       location: "Город",
       budget: "Бюджет ($)",
+      priceRange: "Цена ($)",
+      mileage: "Пробег (км)",
+      anyMileage: "Любой",
+      from: "от",
+      to: "до",
+      upToKm: (n) => `до ${n} км`,
+      rangeFmt: (a, b) => `${a} – ${b}`,
       anyBudget: "Любой",
       upTo: (amount) => `до ${amount}`,
-      year: "Год от",
+      year: "Год выпуска",
       anyYear: "Любой",
       fromYear: (year) => `от ${year}`,
       customs: "Растаможка",
@@ -500,6 +518,9 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       originAny: "Не важно",
       originLocal: "В наличии в КР",
       budgetLabel: "Бюджет",
+      budgetRangeLabel: "Бюджет ($)",
+      yearRangeLabel: "Год выпуска",
+      invalidFile: "Поддерживаются только фото JPG, PNG или WebP до 10 МБ",
       cityLabel: "Город",
       cityOther: "Другой",
       photosLabel: "Фото авто (необязательно, до 3)",
@@ -624,6 +645,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       loginPass: "Пароль",
       loginBtn: "Войти",
       loginError: "Неверный логин или пароль",
+      loginLocked: (sec) => `Слишком много попыток. Подождите ${sec} сек.`,
       demoOwner: "Демо: Владелец",
       demoOsh: "Демо: Филиал Ош",
       logout: "Выйти",
@@ -800,9 +822,16 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       origin: "Өлкө",
       location: "Шаар",
       budget: "Бюджет ($)",
+      priceRange: "Баасы ($)",
+      mileage: "Жүрүшү (км)",
+      anyMileage: "Баары",
+      from: "дан",
+      to: "чейин",
+      upToKm: (n) => `${n} км чейин`,
+      rangeFmt: (a, b) => `${a} – ${b}`,
       anyBudget: "Баары",
       upTo: (amount) => `${amount} чейин`,
-      year: "Жыл",
+      year: "Чыккан жылы",
       anyYear: "Баары",
       fromYear: (year) => `${year}-ж. бери`,
       customs: "Бажы",
@@ -876,6 +905,9 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       originAny: "Маанилүү эмес",
       originLocal: "КРда сатууда",
       budgetLabel: "Бюджет",
+      budgetRangeLabel: "Бюджет ($)",
+      yearRangeLabel: "Чыккан жылы",
+      invalidFile: "JPG, PNG же WebP (10 МБ чейин) сүрөттөр гана кабыл алынат",
       cityLabel: "Шаар",
       cityOther: "Башка",
       photosLabel: "Сүрөт (милдеттүү эмес, 3кө чейин)",
@@ -1000,6 +1032,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       loginPass: "Сырсөз",
       loginBtn: "Кирүү",
       loginError: "Логин же сырсөз туура эмес",
+      loginLocked: (sec) => `Аракет көп болду. ${sec} сек. күтүңүз.`,
       demoOwner: "Демо: Жетекчи",
       demoOsh: "Демо: Ош филиалы",
       logout: "Чыгуу",

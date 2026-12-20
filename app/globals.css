@@ -284,6 +284,77 @@
   }
 }
 
+/* Tactile Precision Dual-Thumb Range Slider */
+.studio-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  margin: 0;
+}
+
+.studio-range-input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: transparent;
+  border: none;
+}
+
+.studio-range-input::-moz-range-track {
+  height: 2px;
+  background: transparent;
+  border: none;
+}
+
+.studio-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--bg-card);
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 1px 4px rgba(12, 13, 16, 0.16);
+  margin-top: -8px;
+  cursor: grab;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.studio-range-input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--bg-card);
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 1px 4px rgba(12, 13, 16, 0.16);
+  cursor: grab;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.studio-range-input::-webkit-slider-thumb:hover,
+.studio-range-input:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 2px 8px rgba(12, 13, 16, 0.22);
+}
+
+.studio-range-input::-moz-range-thumb:hover,
+.studio-range-input:focus-visible::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 2px 8px rgba(12, 13, 16, 0.22);
+}
+
+.studio-range-input::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.06);
+}
+
+.dark .studio-range-input::-webkit-slider-thumb,
+.dark .studio-range-input::-moz-range-thumb {
+  background: #111319;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.52);
+}
+
 /* Showroom Print / PDF 1-Page Spec Sheet */
 @media print {
   .studio-backdrop,

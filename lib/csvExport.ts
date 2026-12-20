@@ -3,7 +3,12 @@ import { type Lead } from "@/data/leads";
 
 function escapeCsvCell(value: string | number | boolean | undefined | null): string {
   if (value === undefined || value === null) return "";
-  const str = String(value);
+  let str = String(value);
+  // Protect against CSV / Excel Formula Injection (OWASP)
+  const trimmed = str.trimStart();
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r;]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

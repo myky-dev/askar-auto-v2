@@ -1,6 +1,18 @@
+import { LIMITS } from "./sanitize";
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/avif",
+]);
+
 /**
- * Compresses an uploaded image File client-side via <canvas> so demo uploads
- * stay fast and fit comfortably within localStorage quota.
+ * Validates and compresses an uploaded raster image File client-side via <canvas>
+ * so demo uploads stay fast, strip EXIF/metadata, reject SVG/HTML payloads,
+ * and fit safely within localStorage quota.
  */
 export async function compressImageFile(
   file: File,
@@ -8,6 +20,13 @@ export async function compressImageFile(
   maxHeight = 600,
   quality = 0.78
 ): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.has((file.type || "").toLowerCase())) {
+    throw new Error("Unsupported image type");
+  }
+  if (file.size <= 0 || file.size > LIMITS.MAX_IMAGE_BYTES) {
+    throw new Error("Image size out of bounds");
+  }
+
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -30,7 +49,7 @@ export async function compressImageFile(
   canvas.width = targetW;
   canvas.height = targetH;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return dataUrl;
+  if (!ctx) throw new Error("Canvas unavailable");
 
   ctx.drawImage(img, 0, 0, targetW, targetH);
   return canvas.toDataURL("image/jpeg", quality);

@@ -21,6 +21,15 @@ import {
 import { DEFAULT_USD_TO_KGS, type Currency, type Lang } from "@/lib/currency";
 import { DICTIONARY, type Dictionary } from "@/lib/i18n";
 import {
+  clampInt,
+  isSafeImageSrc,
+  LIMITS,
+  sanitizeBackupJson,
+  sanitizePhone,
+  sanitizeText,
+  sanitizeVin,
+} from "@/lib/sanitize";
+import {
   INITIAL_AUDIT_LOGS,
   type AuditEntry,
 } from "@/lib/security";
@@ -387,7 +396,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const updateCarPrice = useCallback(
     (carId: string, priceUsd: number, actor = "Менеджер") => {
       if (!Number.isFinite(priceUsd) || priceUsd <= 0) return;
-      const rounded = Math.round(priceUsd);
+      const rounded = clampInt(priceUsd, LIMITS.CAR_PRICE.min, LIMITS.CAR_PRICE.max, 20000);
       let targetLabel = carId;
       setCars((prev) => {
         const next = prev.map((car) => {
@@ -415,12 +424,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }, 1054);
       const maxOrder = cars.reduce((acc, c) => Math.max(acc, c.createdOrder), 0);
       const nextLotNum = maxNum + 1;
-      const slugBase = `${payload.brand}-${payload.model}`
+      const safeBrand = sanitizeText(payload.brand, 40) || "Toyota";
+      const safeModel = sanitizeText(payload.model, 60) || "Model";
+      const safeImages = payload.images.filter(isSafeImageSrc).slice(0, 8);
+      const slugBase = `${safeBrand}-${safeModel}`
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
       const created: Car = {
         ...payload,
+        brand: safeBrand,
+        model: safeModel,
+        year: clampInt(payload.year, LIMITS.FILTER_YEAR.hardMin, LIMITS.FILTER_YEAR.hardMax, 2024),
+        priceUsd: clampInt(payload.priceUsd, LIMITS.CAR_PRICE.min, LIMITS.CAR_PRICE.max, 20000),
+        mileageKm: clampInt(payload.mileageKm, 0, LIMITS.FILTER_MILEAGE.hardMax, 0),
+        vin: sanitizeVin(payload.vin) || "JT1AA24KG8000000",
+        expertNoteRu: sanitizeText(payload.expertNoteRu, LIMITS.MAX_LONG_TEXT),
+        expertNoteKg: sanitizeText(payload.expertNoteKg, LIMITS.MAX_LONG_TEXT),
+        images: safeImages.length > 0 ? safeImages : ["/images/cars/camry-75/front.webp"],
         id: `${slugBase || "lot"}-${nextLotNum}`,
         lot: `#AA-${nextLotNum}`,
         createdOrder: maxOrder + 1,
@@ -496,6 +517,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextNum = maxNum + 1;
       const created: Lead = {
         ...payload,
+        name: sanitizeText(payload.name, 64),
+        phone: sanitizePhone(payload.phone),
+        brand: payload.brand ? sanitizeText(payload.brand, 40) : undefined,
+        model: payload.model ? sanitizeText(payload.model, 60) : undefined,
+        desiredCar: payload.desiredCar ? sanitizeText(payload.desiredCar, 100) : undefined,
+        budgetRange: payload.budgetRange ? sanitizeText(payload.budgetRange, 64) : undefined,
+        year:
+          payload.year !== undefined
+            ? clampInt(payload.year, LIMITS.FILTER_YEAR.hardMin, LIMITS.FILTER_YEAR.hardMax, 2022)
+            : undefined,
+        priceUsd:
+          payload.priceUsd !== undefined
+            ? clampInt(payload.priceUsd, LIMITS.CAR_PRICE.min, LIMITS.CAR_PRICE.max, 20000)
+            : undefined,
+        mileageKm:
+          payload.mileageKm !== undefined
+            ? clampInt(payload.mileageKm, 0, LIMITS.FILTER_MILEAGE.hardMax, 0)
+            : undefined,
+        photos: payload.photos?.filter(isSafeImageSrc).slice(0, 3),
+        comment: payload.comment ? sanitizeText(payload.comment, LIMITS.MAX_LONG_TEXT) : undefined,
         id: `lead-${nextNum}-${Date.now()}`,
         code: `#REQ-${nextNum}`,
         status: "new",
@@ -742,7 +783,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // --- Exchange Rate & Backup ---
   const setExchangeRate = useCallback(
     (rate: number, actor = "Владелец") => {
-      if (!Number.isFinite(rate) || rate < 40 || rate > 200) return;
+      if (!Number.isFinite(rate) || rate < LIMITS.EXCHANGE_RATE.min || rate > LIMITS.EXCHANGE_RATE.max) return;
       const rounded = Math.round(rate * 100) / 100;
       setExchangeRateState(rounded);
       try {
@@ -773,40 +814,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const importBackupJson = useCallback(
     (raw: string): boolean => {
-      try {
-        const data = JSON.parse(raw) as {
-          cars?: Car[];
-          leads?: Lead[];
-          managers?: Manager[];
-          exchangeRate?: number;
-        };
-        if (Array.isArray(data.cars) && data.cars.length > 0) {
-          setCars(data.cars);
-          persist(CARS_STORAGE_KEY, data.cars);
-        }
-        if (Array.isArray(data.leads)) {
-          setLeads(data.leads);
-          persist(LEADS_STORAGE_KEY, data.leads);
-        }
-        if (Array.isArray(data.managers) && data.managers.length > 0) {
-          setManagers(data.managers);
-          persist(MANAGERS_STORAGE_KEY, data.managers);
-        }
-        if (
-          typeof data.exchangeRate === "number" &&
-          data.exchangeRate >= 40 &&
-          data.exchangeRate <= 200
-        ) {
-          setExchangeRateState(data.exchangeRate);
-          localStorage.setItem(RATE_STORAGE_KEY, String(data.exchangeRate));
-        }
-        logAction("Владелец", "Импорт резервной копии", "JSON");
-        showToast(DICTIONARY[lang].admin.importOk, "success");
-        return true;
-      } catch {
+      const data = sanitizeBackupJson(raw);
+      if (!data) {
         showToast(DICTIONARY[lang].admin.importFail, "warning");
         return false;
       }
+      if (data.cars && data.cars.length > 0) {
+        setCars(data.cars);
+        persist(CARS_STORAGE_KEY, data.cars);
+      }
+      if (data.leads) {
+        setLeads(data.leads);
+        persist(LEADS_STORAGE_KEY, data.leads);
+      }
+      if (data.managers && data.managers.length > 0) {
+        setManagers(data.managers);
+        persist(MANAGERS_STORAGE_KEY, data.managers);
+      }
+      if (typeof data.exchangeRate === "number") {
+        setExchangeRateState(data.exchangeRate);
+        try {
+          localStorage.setItem(RATE_STORAGE_KEY, String(data.exchangeRate));
+        } catch {
+          // ignore
+        }
+      }
+      logAction("Владелец", "Импорт резервной копии", "JSON");
+      showToast(DICTIONARY[lang].admin.importOk, "success");
+      return true;
     },
     [lang, logAction, persist, showToast]
   );

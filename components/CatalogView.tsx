@@ -16,10 +16,12 @@ import {
   type OriginCountry,
 } from "@/data/cars";
 import { assetUrl } from "@/lib/assets";
-import { getPricePair } from "@/lib/currency";
+import { formatNumberSpaces, formatUsd, getPricePair } from "@/lib/currency";
 import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
+import { LIMITS, parseSafeInt, sanitizeText } from "@/lib/sanitize";
 import { getCarHref, useApp } from "./AppProvider";
 import { CarCard } from "./CarCard";
+import { RangeSliderControl } from "./RangeSliderControl";
 import {
   FilterBottomSheet,
   type CustomsFilter,
@@ -198,8 +200,11 @@ export function CatalogView() {
   const [origin, setOrigin] = useState<OriginCountry | "all">("all");
   const [location, setLocation] = useState<CarLocation | "all">("all");
   const [brand, setBrand] = useState<string>("all");
-  const [maxBudget, setMaxBudget] = useState<string>("all");
-  const [minYear, setMinYear] = useState<string>("all");
+  const [priceMin, setPriceMin] = useState<number | null>(null);
+  const [priceMax, setPriceMax] = useState<number | null>(null);
+  const [yearMin, setYearMin] = useState<number | null>(null);
+  const [yearMax, setYearMax] = useState<number | null>(null);
+  const [mileageMax, setMileageMax] = useState<number | null>(null);
   const [customs, setCustoms] = useState<CustomsFilter>("all");
   const [sort, setSort] = useState<SortOption>("newest");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -208,7 +213,7 @@ export function CatalogView() {
   const didMountSync = useRef(false);
   const skipNextUrlSync = useRef(false);
 
-  // React to URL query changes (supports Command Search quick-jumps from "/" or other routes)
+  // React to URL query changes — strictly sanitized against negative/XSS/malformed params
   const searchKey = searchParams.toString();
   useEffect(() => {
     skipNextUrlSync.current = true;
@@ -221,9 +226,41 @@ export function CatalogView() {
     const pLocation = searchParams.get("location") as CarLocation | "all" | null;
     setLocation(pLocation && VALID_LOCATIONS.includes(pLocation) ? pLocation : "all");
 
-    setBrand(searchParams.get("brand") || "all");
-    setMaxBudget(searchParams.get("budget") || "all");
-    setMinYear(searchParams.get("year") || "all");
+    const rawBrand = sanitizeText(searchParams.get("brand"), 40);
+    setBrand(rawBrand || "all");
+
+    const pPriceMin = searchParams.get("priceMin");
+    const pPriceMax = searchParams.get("priceMax") ?? searchParams.get("budget");
+    setPriceMin(
+      pPriceMin !== null && pPriceMin !== "all"
+        ? parseSafeInt(pPriceMin, 0, LIMITS.FILTER_PRICE.hardMax, LIMITS.FILTER_PRICE.min)
+        : null
+    );
+    setPriceMax(
+      pPriceMax !== null && pPriceMax !== "all"
+        ? parseSafeInt(pPriceMax, 0, LIMITS.FILTER_PRICE.hardMax, LIMITS.FILTER_PRICE.max)
+        : null
+    );
+
+    const pYearMin = searchParams.get("yearMin") ?? searchParams.get("year");
+    const pYearMax = searchParams.get("yearMax");
+    setYearMin(
+      pYearMin !== null && pYearMin !== "all"
+        ? parseSafeInt(pYearMin, LIMITS.FILTER_YEAR.hardMin, LIMITS.FILTER_YEAR.hardMax, LIMITS.FILTER_YEAR.min)
+        : null
+    );
+    setYearMax(
+      pYearMax !== null && pYearMax !== "all"
+        ? parseSafeInt(pYearMax, LIMITS.FILTER_YEAR.hardMin, LIMITS.FILTER_YEAR.hardMax, LIMITS.FILTER_YEAR.max)
+        : null
+    );
+
+    const pMileageMax = searchParams.get("mileageMax");
+    setMileageMax(
+      pMileageMax !== null && pMileageMax !== "all"
+        ? parseSafeInt(pMileageMax, 0, LIMITS.FILTER_MILEAGE.hardMax, LIMITS.FILTER_MILEAGE.max)
+        : null
+    );
 
     const pCustoms = searchParams.get("customs") as CustomsFilter | null;
     setCustoms(pCustoms && VALID_CUSTOMS.includes(pCustoms) ? pCustoms : "all");
@@ -232,7 +269,7 @@ export function CatalogView() {
     setSort(pSort && VALID_SORTS.includes(pSort) ? pSort : "newest");
 
     const pQ = searchParams.get("q");
-    if (pQ !== null) setSearchQuery(pQ);
+    if (pQ !== null) setSearchQuery(sanitizeText(pQ, LIMITS.MAX_SEARCH_LEN));
     else if (didMountSync.current) setSearchQuery("");
 
     didMountSync.current = true;
@@ -251,18 +288,22 @@ export function CatalogView() {
     if (origin !== "all") params.set("origin", origin);
     if (location !== "all") params.set("location", location);
     if (brand !== "all") params.set("brand", brand);
-    if (maxBudget !== "all") params.set("budget", maxBudget);
-    if (minYear !== "all") params.set("year", minYear);
+    if (priceMin !== null) params.set("priceMin", String(priceMin));
+    if (priceMax !== null) params.set("priceMax", String(priceMax));
+    if (yearMin !== null) params.set("yearMin", String(yearMin));
+    if (yearMax !== null) params.set("yearMax", String(yearMax));
+    if (mileageMax !== null) params.set("mileageMax", String(mileageMax));
     if (customs !== "all") params.set("customs", customs);
     if (sort !== "newest") params.set("sort", sort);
-    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    const safeQ = sanitizeText(searchQuery, LIMITS.MAX_SEARCH_LEN);
+    if (safeQ) params.set("q", safeQ);
 
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     if (window.location.pathname + window.location.search !== nextUrl) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [status, origin, location, brand, maxBudget, minYear, customs, sort, searchQuery]);
+  }, [status, origin, location, brand, priceMin, priceMax, yearMin, yearMax, mileageMax, customs, sort, searchQuery]);
 
   // Close desktop consolidated Filters popover on outside click / Escape
   useEffect(() => {
@@ -303,15 +344,18 @@ export function CatalogView() {
   }, [cars]);
 
   const filteredCars = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = sanitizeText(searchQuery, LIMITS.MAX_SEARCH_LEN).toLowerCase();
     const list = cars.filter((car) => {
       if (favoritesOnly && !favorites.includes(car.id)) return false;
       if (status !== "all" && car.status !== status) return false;
       if (origin !== "all" && car.origin !== origin) return false;
       if (location !== "all" && car.location !== location) return false;
       if (brand !== "all" && car.brand !== brand) return false;
-      if (maxBudget !== "all" && car.priceUsd > Number(maxBudget)) return false;
-      if (minYear !== "all" && car.year < Number(minYear)) return false;
+      if (priceMin !== null && car.priceUsd < priceMin) return false;
+      if (priceMax !== null && car.priceUsd > priceMax) return false;
+      if (yearMin !== null && car.year < yearMin) return false;
+      if (yearMax !== null && car.year > yearMax) return false;
+      if (mileageMax !== null && car.mileageKm > mileageMax) return false;
       if (customs === "cleared" && !car.customsCleared) return false;
       if (customs === "pending" && car.customsCleared) return false;
       if (q) {
@@ -340,18 +384,26 @@ export function CatalogView() {
     origin,
     location,
     brand,
-    maxBudget,
-    minYear,
+    priceMin,
+    priceMax,
+    yearMin,
+    yearMax,
+    mileageMax,
     customs,
     sort,
     searchQuery,
     t,
   ]);
 
+  const isPriceActive = priceMin !== null || priceMax !== null;
+  const isYearActive = yearMin !== null || yearMax !== null;
+  const isMileageActive = mileageMax !== null;
+
   const popoverFilterCount =
     (location !== "all" ? 1 : 0) +
-    (maxBudget !== "all" ? 1 : 0) +
-    (minYear !== "all" ? 1 : 0) +
+    (isPriceActive ? 1 : 0) +
+    (isYearActive ? 1 : 0) +
+    (isMileageActive ? 1 : 0) +
     (customs !== "all" ? 1 : 0);
 
   const mobileFilterCount =
@@ -372,7 +424,7 @@ export function CatalogView() {
     if (searchQuery.trim()) {
       chips.push({
         key: "q",
-        label: `“${searchQuery.trim()}”`,
+        label: `“${sanitizeText(searchQuery, LIMITS.MAX_SEARCH_LEN)}”`,
         clear: () => setSearchQuery(""),
       });
     }
@@ -397,18 +449,43 @@ export function CatalogView() {
         clear: () => setLocation("all"),
       });
     }
-    if (maxBudget !== "all") {
+    if (isPriceActive) {
+      const label =
+        priceMin !== null && priceMax !== null
+          ? t.filters.rangeFmt(formatUsd(priceMin), formatUsd(priceMax))
+          : priceMin !== null
+          ? `${t.filters.from} ${formatUsd(priceMin)}`
+          : t.filters.upTo(formatUsd(priceMax ?? LIMITS.FILTER_PRICE.max));
       chips.push({
-        key: "budget",
-        label: t.filters.upTo(`$${Number(maxBudget).toLocaleString("ru-RU").replace(/\u00a0/g, "\u202f")}`),
-        clear: () => setMaxBudget("all"),
+        key: "price",
+        label,
+        clear: () => {
+          setPriceMin(null);
+          setPriceMax(null);
+        },
       });
     }
-    if (minYear !== "all") {
+    if (isYearActive) {
+      const label =
+        yearMin !== null && yearMax !== null
+          ? t.filters.rangeFmt(String(yearMin), String(yearMax))
+          : yearMin !== null
+          ? t.filters.fromYear(yearMin)
+          : `${t.filters.to} ${yearMax}`;
       chips.push({
         key: "year",
-        label: t.filters.fromYear(Number(minYear)),
-        clear: () => setMinYear("all"),
+        label,
+        clear: () => {
+          setYearMin(null);
+          setYearMax(null);
+        },
+      });
+    }
+    if (isMileageActive && mileageMax !== null) {
+      chips.push({
+        key: "mileage",
+        label: t.filters.upToKm(formatNumberSpaces(mileageMax)),
+        clear: () => setMileageMax(null),
       });
     }
     if (customs !== "all") {
@@ -430,8 +507,14 @@ export function CatalogView() {
     origin,
     brand,
     location,
-    maxBudget,
-    minYear,
+    priceMin,
+    priceMax,
+    yearMin,
+    yearMax,
+    mileageMax,
+    isPriceActive,
+    isYearActive,
+    isMileageActive,
     customs,
     t,
   ]);
@@ -441,8 +524,11 @@ export function CatalogView() {
     setOrigin("all");
     setLocation("all");
     setBrand("all");
-    setMaxBudget("all");
-    setMinYear("all");
+    setPriceMin(null);
+    setPriceMax(null);
+    setYearMin(null);
+    setYearMax(null);
+    setMileageMax(null);
     setCustoms("all");
     setSort("newest");
     setFavoritesOnly(false);
@@ -590,7 +676,7 @@ export function CatalogView() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={APPLE_SPRING}
-                  className="absolute right-0 top-[calc(100%+8px)] z-30 w-[340px] rounded-[22px] liquid-glass-popover p-4 space-y-4"
+                  className="absolute right-0 top-[calc(100%+8px)] z-30 w-[372px] rounded-[22px] liquid-glass-popover p-4 space-y-4"
                 >
                   {/* City / Location */}
                   <div>
@@ -615,62 +701,79 @@ export function CatalogView() {
                     </div>
                   </div>
 
-                  {/* Budget */}
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)] mb-1.5">
-                      {t.filters.budget}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {[
-                        { value: "all", label: t.filters.anyBudget },
-                        { value: "25000", label: t.filters.upTo("$25 000") },
-                        { value: "35000", label: t.filters.upTo("$35 000") },
-                        { value: "45000", label: t.filters.upTo("$45 000") },
-                        { value: "65000", label: t.filters.upTo("$65 000") },
-                      ].map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setMaxBudget(opt.value)}
-                          className={`h-7.5 px-3 rounded-full text-[12px] font-mono-tabular font-medium cursor-pointer transition-colors ${
-                            maxBudget === opt.value
-                              ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
-                              : "bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-primary)]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Price Dual-Thumb Range Slider + Custom Typed Bounds */}
+                  <RangeSliderControl
+                    mode="range"
+                    label={t.filters.priceRange}
+                    min={LIMITS.FILTER_PRICE.min}
+                    max={LIMITS.FILTER_PRICE.max}
+                    hardMin={0}
+                    hardMax={LIMITS.FILTER_PRICE.hardMax}
+                    step={LIMITS.FILTER_PRICE.step}
+                    valueMin={priceMin ?? LIMITS.FILTER_PRICE.min}
+                    valueMax={priceMax ?? LIMITS.FILTER_PRICE.max}
+                    prefix="$"
+                    fromLabel={t.filters.from}
+                    toLabel={t.filters.to}
+                    maxDigits={6}
+                    isModified={isPriceActive}
+                    resetLabel={t.filters.reset}
+                    onReset={() => {
+                      setPriceMin(null);
+                      setPriceMax(null);
+                    }}
+                    onChange={(nextMin, nextMax) => {
+                      setPriceMin(nextMin === LIMITS.FILTER_PRICE.min ? null : nextMin);
+                      setPriceMax(nextMax === LIMITS.FILTER_PRICE.max ? null : nextMax);
+                    }}
+                  />
 
-                  {/* Year */}
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)] mb-1.5">
-                      {t.filters.year}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {[
-                        { value: "all", label: t.filters.anyYear },
-                        { value: "2022", label: t.filters.fromYear(2022) },
-                        { value: "2023", label: t.filters.fromYear(2023) },
-                        { value: "2024", label: t.filters.fromYear(2024) },
-                      ].map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setMinYear(opt.value)}
-                          className={`h-7.5 px-3 rounded-full text-[12px] font-mono-tabular font-medium cursor-pointer transition-colors ${
-                            minYear === opt.value
-                              ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
-                              : "bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-primary)]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Year Dual-Thumb Range Slider + Custom Typed Bounds */}
+                  <RangeSliderControl
+                    mode="range"
+                    label={t.filters.year}
+                    min={LIMITS.FILTER_YEAR.min}
+                    max={LIMITS.FILTER_YEAR.max}
+                    hardMin={LIMITS.FILTER_YEAR.hardMin}
+                    hardMax={LIMITS.FILTER_YEAR.hardMax}
+                    step={1}
+                    valueMin={yearMin ?? LIMITS.FILTER_YEAR.min}
+                    valueMax={yearMax ?? LIMITS.FILTER_YEAR.max}
+                    fromLabel={t.filters.from}
+                    toLabel={t.filters.to}
+                    maxDigits={4}
+                    isModified={isYearActive}
+                    resetLabel={t.filters.reset}
+                    onReset={() => {
+                      setYearMin(null);
+                      setYearMax(null);
+                    }}
+                    onChange={(nextMin, nextMax) => {
+                      setYearMin(nextMin === LIMITS.FILTER_YEAR.min ? null : nextMin);
+                      setYearMax(nextMax === LIMITS.FILTER_YEAR.max ? null : nextMax);
+                    }}
+                  />
+
+                  {/* Mileage Max Slider + Custom Typed Bound */}
+                  <RangeSliderControl
+                    mode="max"
+                    label={t.filters.mileage}
+                    min={LIMITS.FILTER_MILEAGE.min}
+                    max={LIMITS.FILTER_MILEAGE.max}
+                    hardMax={LIMITS.FILTER_MILEAGE.hardMax}
+                    step={LIMITS.FILTER_MILEAGE.step}
+                    value={mileageMax ?? LIMITS.FILTER_MILEAGE.max}
+                    suffix={t.card.km}
+                    toLabel={t.filters.to}
+                    anyLabel={t.filters.anyMileage}
+                    maxDigits={7}
+                    isModified={isMileageActive}
+                    resetLabel={t.filters.reset}
+                    onReset={() => setMileageMax(null)}
+                    onChange={(nextMax) => {
+                      setMileageMax(nextMax === LIMITS.FILTER_MILEAGE.max ? null : nextMax);
+                    }}
+                  />
 
                   {/* Customs */}
                   <div>
@@ -709,8 +812,11 @@ export function CatalogView() {
                       type="button"
                       onClick={() => {
                         setLocation("all");
-                        setMaxBudget("all");
-                        setMinYear("all");
+                        setPriceMin(null);
+                        setPriceMax(null);
+                        setYearMin(null);
+                        setYearMax(null);
+                        setMileageMax(null);
                         setCustoms("all");
                       }}
                       className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
@@ -986,10 +1092,20 @@ export function CatalogView() {
         brand={brand}
         setBrand={setBrand}
         brands={brands}
-        maxBudget={maxBudget}
-        setMaxBudget={setMaxBudget}
-        minYear={minYear}
-        setMinYear={setMinYear}
+        priceMin={priceMin}
+        priceMax={priceMax}
+        setPriceRange={(lo, hi) => {
+          setPriceMin(lo);
+          setPriceMax(hi);
+        }}
+        yearMin={yearMin}
+        yearMax={yearMax}
+        setYearRange={(lo, hi) => {
+          setYearMin(lo);
+          setYearMax(hi);
+        }}
+        mileageMax={mileageMax}
+        setMileageMax={setMileageMax}
         customs={customs}
         setCustoms={setCustoms}
         sort={sort}

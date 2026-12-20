@@ -4,7 +4,9 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link2, RotateCcw, X } from "lucide-react";
 import { type CarLocation, type OriginCountry } from "@/data/cars";
+import { LIMITS } from "@/lib/sanitize";
 import { useApp } from "./AppProvider";
+import { RangeSliderControl } from "./RangeSliderControl";
 import { SHEET_SPRING, TAP_SCALE } from "@/lib/motion";
 
 export type SortOption = "newest" | "price_asc" | "price_desc" | "year_desc";
@@ -20,10 +22,14 @@ type FilterBottomSheetProps = {
   brand: string;
   setBrand: (v: string) => void;
   brands: string[];
-  maxBudget: string;
-  setMaxBudget: (v: string) => void;
-  minYear: string;
-  setMinYear: (v: string) => void;
+  priceMin: number | null;
+  priceMax: number | null;
+  setPriceRange: (lo: number | null, hi: number | null) => void;
+  yearMin: number | null;
+  yearMax: number | null;
+  setYearRange: (lo: number | null, hi: number | null) => void;
+  mileageMax: number | null;
+  setMileageMax: (v: number | null) => void;
   customs: CustomsFilter;
   setCustoms: (v: CustomsFilter) => void;
   sort: SortOption;
@@ -43,10 +49,14 @@ export function FilterBottomSheet({
   brand,
   setBrand,
   brands,
-  maxBudget,
-  setMaxBudget,
-  minYear,
-  setMinYear,
+  priceMin,
+  priceMax,
+  setPriceRange,
+  yearMin,
+  yearMax,
+  setYearRange,
+  mileageMax,
+  setMileageMax,
   customs,
   setCustoms,
   sort,
@@ -248,72 +258,77 @@ export function FilterBottomSheet({
                 </div>
               </div>
 
-              {/* Budget */}
-              <div>
-                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
-                  {t.filters.budget}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { value: "all", label: t.filters.anyBudget },
-                      { value: "25000", label: t.filters.upTo("$25 000") },
-                      { value: "35000", label: t.filters.upTo("$35 000") },
-                      { value: "45000", label: t.filters.upTo("$45 000") },
-                      { value: "65000", label: t.filters.upTo("$65 000") },
-                    ] as const
-                  ).map((opt) => {
-                    const active = maxBudget === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setMaxBudget(opt.value)}
-                        className={`h-9 px-3.5 rounded-full text-[12.5px] font-mono-tabular font-medium transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
-                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Price Dual Slider + Custom Typed Bounds */}
+              <RangeSliderControl
+                mode="range"
+                label={t.filters.priceRange}
+                min={LIMITS.FILTER_PRICE.min}
+                max={LIMITS.FILTER_PRICE.max}
+                hardMin={0}
+                hardMax={LIMITS.FILTER_PRICE.hardMax}
+                step={LIMITS.FILTER_PRICE.step}
+                valueMin={priceMin ?? LIMITS.FILTER_PRICE.min}
+                valueMax={priceMax ?? LIMITS.FILTER_PRICE.max}
+                prefix="$"
+                fromLabel={t.filters.from}
+                toLabel={t.filters.to}
+                maxDigits={6}
+                isModified={priceMin !== null || priceMax !== null}
+                resetLabel={t.filters.reset}
+                onReset={() => setPriceRange(null, null)}
+                onChange={(lo, hi) =>
+                  setPriceRange(
+                    lo === LIMITS.FILTER_PRICE.min ? null : lo,
+                    hi === LIMITS.FILTER_PRICE.max ? null : hi
+                  )
+                }
+              />
 
-              {/* Year */}
-              <div>
-                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
-                  {t.filters.year}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { value: "all", label: t.filters.anyYear },
-                      { value: "2022", label: t.filters.fromYear(2022) },
-                      { value: "2023", label: t.filters.fromYear(2023) },
-                      { value: "2024", label: t.filters.fromYear(2024) },
-                    ] as const
-                  ).map((opt) => {
-                    const active = minYear === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setMinYear(opt.value)}
-                        className={`h-9 px-3.5 rounded-full text-[12.5px] font-mono-tabular font-medium transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
-                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Year Dual Slider + Custom Typed Bounds */}
+              <RangeSliderControl
+                mode="range"
+                label={t.filters.year}
+                min={LIMITS.FILTER_YEAR.min}
+                max={LIMITS.FILTER_YEAR.max}
+                hardMin={LIMITS.FILTER_YEAR.hardMin}
+                hardMax={LIMITS.FILTER_YEAR.hardMax}
+                step={1}
+                valueMin={yearMin ?? LIMITS.FILTER_YEAR.min}
+                valueMax={yearMax ?? LIMITS.FILTER_YEAR.max}
+                fromLabel={t.filters.from}
+                toLabel={t.filters.to}
+                maxDigits={4}
+                isModified={yearMin !== null || yearMax !== null}
+                resetLabel={t.filters.reset}
+                onReset={() => setYearRange(null, null)}
+                onChange={(lo, hi) =>
+                  setYearRange(
+                    lo === LIMITS.FILTER_YEAR.min ? null : lo,
+                    hi === LIMITS.FILTER_YEAR.max ? null : hi
+                  )
+                }
+              />
+
+              {/* Mileage Max Slider + Custom Typed Bound */}
+              <RangeSliderControl
+                mode="max"
+                label={t.filters.mileage}
+                min={LIMITS.FILTER_MILEAGE.min}
+                max={LIMITS.FILTER_MILEAGE.max}
+                hardMax={LIMITS.FILTER_MILEAGE.hardMax}
+                step={LIMITS.FILTER_MILEAGE.step}
+                value={mileageMax ?? LIMITS.FILTER_MILEAGE.max}
+                suffix={t.card.km}
+                toLabel={t.filters.to}
+                anyLabel={t.filters.anyMileage}
+                maxDigits={7}
+                isModified={mileageMax !== null}
+                resetLabel={t.filters.reset}
+                onReset={() => setMileageMax(null)}
+                onChange={(hi) =>
+                  setMileageMax(hi === LIMITS.FILTER_MILEAGE.max ? null : hi)
+                }
+              />
 
               {/* Customs */}
               <div>

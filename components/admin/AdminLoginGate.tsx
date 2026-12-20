@@ -7,6 +7,9 @@ import { ArrowLeft, Lock } from "lucide-react";
 import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
 import {
   authenticateAdmin,
+  checkLoginLockout,
+  recordFailedLogin,
+  resetLoginFailures,
   saveAdminSession,
   type AdminSession,
 } from "@/lib/security";
@@ -26,13 +29,24 @@ export function AdminLoginGate({
 
   const performLogin = async (u: string, p: string) => {
     setError("");
+    const lock = checkLoginLockout();
+    if (lock.locked) {
+      setError(t.admin.loginLocked(lock.remainingSec));
+      return;
+    }
     setLoading(true);
     try {
       const session = await authenticateAdmin(u, p);
       if (!session) {
-        setError(t.admin.loginError);
+        const fail = recordFailedLogin();
+        setError(
+          fail.locked
+            ? t.admin.loginLocked(fail.remainingSec)
+            : t.admin.loginError
+        );
         return;
       }
+      resetLoginFailures();
       saveAdminSession(session);
       onAuthenticated(session);
     } finally {

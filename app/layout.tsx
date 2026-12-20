@@ -39,6 +39,7 @@ export const metadata: Metadata = {
   description:
     "Проверенные автомобили в наличии и в пути из Дубая, Кореи, США и Китая. Официальные филиалы Askar Auto в Бишкеке и Оше.",
   manifest: `${basePath}/manifest.webmanifest`,
+  referrer: "strict-origin-when-cross-origin",
   openGraph: {
     type: "website",
     locale: "ru_RU",
