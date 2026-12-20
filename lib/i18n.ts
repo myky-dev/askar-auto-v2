@@ -105,6 +105,20 @@ export type Dictionary = {
     lowestMileage: string;
     openCar: string;
   };
+  story: {
+    title: string;
+    lightStyle: string;
+    darkStyle: string;
+    downloadPng: string;
+    shareNative: string;
+    downloaded: string;
+    openBtn: string;
+    generating: string;
+  };
+  recent: {
+    title: string;
+    clear: string;
+  };
   request: {
     title: string;
     subtitle: string;
@@ -161,6 +175,9 @@ export type Dictionary = {
     backToCatalog: string;
     share: string;
     shareCopied: string;
+    copyLink: string;
+    shareWhatsapp: string;
+    storyCard: string;
     notFoundTitle: string;
     notFoundDesc: string;
     trackingTitle: string;
@@ -296,6 +313,15 @@ export type Dictionary = {
     backupDesc: string;
     exportJson: string;
     importJson: string;
+    exportCarsCsv: string;
+    exportLeadsCsv: string;
+    csvExported: string;
+    transitNextStep: string;
+    transitArrivedToast: string;
+    leadNotePlaceholder: string;
+    saveNote: string;
+    openPublishedLot: string;
+    ownerOnlyNotice: string;
     importOk: string;
     importFail: string;
     auditTitle: string;
@@ -430,6 +456,20 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       lowestMileage: "Меньше пробег",
       openCar: "Открыть",
     },
+    story: {
+      title: "Карточка для Stories",
+      lightStyle: "Светлая",
+      darkStyle: "Тёмная",
+      downloadPng: "Скачать PNG (1080×1920)",
+      shareNative: "Поделиться",
+      downloaded: "Постер PNG сохранён",
+      openBtn: "Карточка для Stories (9:16)",
+      generating: "Генерация…",
+    },
+    recent: {
+      title: "Недавно смотрели",
+      clear: "Очистить",
+    },
     request: {
       title: "Заявка в Askar Auto",
       subtitle: "Менеджер свяжется с вами, уточнит детали и возьмёт оформление на себя.",
@@ -486,6 +526,9 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       backToCatalog: "В каталог",
       share: "Поделиться",
       shareCopied: "Ссылка на лот скопирована",
+      copyLink: "Скопировать ссылку",
+      shareWhatsapp: "Отправить в WhatsApp",
+      storyCard: "Карточка для Stories (9:16)",
       notFoundTitle: "Автомобиль не найден",
       notFoundDesc: "Возможно, лот был удалён или ссылка устарела.",
       trackingTitle: "Доставка в Кыргызстан",
@@ -628,6 +671,15 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       backupDesc: "Экспорт и импорт всего автопарка, заявок и менеджеров в JSON.",
       exportJson: "Экспорт JSON",
       importJson: "Импорт JSON",
+      exportCarsCsv: "Автопарк CSV",
+      exportLeadsCsv: "Заявки CSV",
+      csvExported: "Файл CSV выгружен",
+      transitNextStep: "Этап +1",
+      transitArrivedToast: "Авто прибыло и переведено в «В наличии»",
+      leadNotePlaceholder: "Внутренняя заметка менеджера…",
+      saveNote: "Сохранить",
+      openPublishedLot: "Открыть лот",
+      ownerOnlyNotice: "Доступно только владельцу. Менеджер видит данные в режиме чтения.",
       importOk: "Данные успешно восстановлены",
       importFail: "Некорректный JSON файл",
       auditTitle: "Журнал последних действий",
@@ -761,6 +813,20 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       lowestMileage: "Аз жүрүш",
       openCar: "Ачуу",
     },
+    story: {
+      title: "Stories үчүн карточка",
+      lightStyle: "Жарык",
+      darkStyle: "Караңгы",
+      downloadPng: "PNG жүктөө (1080×1920)",
+      shareNative: "Бөлүшүү",
+      downloaded: "PNG постер сакталды",
+      openBtn: "Stories карточкасы (9:16)",
+      generating: "Түзүлүүдө…",
+    },
+    recent: {
+      title: "Жакында көргөндөр",
+      clear: "Тазалоо",
+    },
     request: {
       title: "Askar Auto'го өтүнмө",
       subtitle: "Менеджер байланышып, деталдарды тактайт жана жарыялоого жардам берет.",
@@ -817,6 +883,9 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       backToCatalog: "Каталогго",
       share: "Бөлүшүү",
       shareCopied: "Лоттун шилтемеси көчүрүлдү",
+      copyLink: "Шилтемени көчүрүү",
+      shareWhatsapp: "WhatsApp'ка жөнөтүү",
+      storyCard: "Stories карточкасы (9:16)",
       notFoundTitle: "Унаа табылган жок",
       notFoundDesc: "Мүмкүн, лот өчүрүлгөн же шилтеме эскирген.",
       trackingTitle: "Кыргызстанга жеткирүү",
@@ -959,6 +1028,15 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       backupDesc: "JSON форматында экспорт жана импорт.",
       exportJson: "JSON экспорт",
       importJson: "JSON импорт",
+      exportCarsCsv: "Автопарк CSV",
+      exportLeadsCsv: "Өтүнмөлөр CSV",
+      csvExported: "CSV файл жүктөлдү",
+      transitNextStep: "Этап +1",
+      transitArrivedToast: "Унаа келип, «Сатууда» статусуна өттү",
+      leadNotePlaceholder: "Менеджердин ички белгиси…",
+      saveNote: "Сактоо",
+      openPublishedLot: "Лотту ачуу",
+      ownerOnlyNotice: "Жетекчи үчүн гана жеткиликтүү. Менеджер көрүү режиминде.",
       importOk: "Маалыматтар калыбына келтирилди",
       importFail: "Туура эмес JSON файл",
       auditTitle: "Акыркы аракеттер журналы",

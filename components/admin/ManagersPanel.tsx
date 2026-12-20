@@ -2,14 +2,20 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Lock, Pencil, Plus, Trash2, X } from "lucide-react";
 import { MANAGER_AVATAR_PRESETS, type Manager } from "@/data/managers";
 import { assetUrl } from "@/lib/assets";
 import { TAP_SCALE } from "@/lib/motion";
 import { useApp } from "../AppProvider";
 import { VerifiedBadge } from "../BrandIcons";
 
-export function ManagersPanel({ actor }: { actor: string }) {
+export function ManagersPanel({
+  actor,
+  isOwner = true,
+}: {
+  actor: string;
+  isOwner?: boolean;
+}) {
   const { managers, addManager, updateManager, deleteManager, t } = useApp();
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -80,18 +86,27 @@ export function ManagersPanel({ actor }: { actor: string }) {
         <p className="text-[13px] text-[var(--text-secondary)]">
           {t.admin.managersTitle} — изменения сразу применяются в проверке номера и футере.
         </p>
-        <motion.button
-          type="button"
-          whileTap={TAP_SCALE}
-          onClick={openAdd}
-          className="h-9 px-3.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus strokeWidth={1.9} className="w-4 h-4" />
-          <span>{t.admin.addManager}</span>
-        </motion.button>
+        {isOwner && (
+          <motion.button
+            type="button"
+            whileTap={TAP_SCALE}
+            onClick={openAdd}
+            className="h-9 px-3.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus strokeWidth={1.9} className="w-4 h-4" />
+            <span>{t.admin.addManager}</span>
+          </motion.button>
+        )}
       </div>
 
-      {formOpen && (
+      {!isOwner && (
+        <div className="showroom-card rounded-[16px] px-4 py-2.5 flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)]">
+          <Lock strokeWidth={1.65} className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
+          <span>{t.admin.ownerOnlyNotice}</span>
+        </div>
+      )}
+
+      {isOwner && formOpen && (
         <form
           onSubmit={handleSubmit}
           className="showroom-card rounded-[22px] p-4 sm:p-5 space-y-3"
@@ -195,38 +210,40 @@ export function ManagersPanel({ actor }: { actor: string }) {
                 {m.phone}
               </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => openEdit(m)}
-                aria-label={t.admin.editCar}
-                className="w-8 h-8 rounded-full hover:bg-[var(--bg-control)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer"
-              >
-                <Pencil strokeWidth={1.6} className="w-3.5 h-3.5" />
-              </button>
-              {managers.length > 1 &&
-                (confirmDeleteId === m.id ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteManager(m.id, actor);
-                      setConfirmDeleteId(null);
-                    }}
-                    className="h-7 px-2.5 rounded-full bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
-                  >
-                    OK
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteId(m.id)}
-                    aria-label={t.admin.deleteCar}
-                    className="w-8 h-8 rounded-full hover:bg-red-500/12 text-[var(--text-tertiary)] hover:text-red-500 inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 strokeWidth={1.6} className="w-3.5 h-3.5" />
-                  </button>
-                ))}
-            </div>
+            {isOwner && (
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openEdit(m)}
+                  aria-label={t.admin.editCar}
+                  className="w-8 h-8 rounded-full hover:bg-[var(--bg-control)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer"
+                >
+                  <Pencil strokeWidth={1.6} className="w-3.5 h-3.5" />
+                </button>
+                {managers.length > 1 &&
+                  (confirmDeleteId === m.id ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteManager(m.id, actor);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="h-7 px-2.5 rounded-full bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                    >
+                      OK
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(m.id)}
+                      aria-label={t.admin.deleteCar}
+                      className="w-8 h-8 rounded-full hover:bg-red-500/12 text-[var(--text-tertiary)] hover:text-red-500 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 strokeWidth={1.6} className="w-3.5 h-3.5" />
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
         ))}
       </div>

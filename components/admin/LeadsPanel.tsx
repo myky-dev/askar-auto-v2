@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Copy, Phone, Trash2 } from "lucide-react";
+import { ArrowRight, Copy, ExternalLink, MessageSquare, Phone, Trash2 } from "lucide-react";
 import {
   cleanPhoneHref,
   formatLeadTime,
@@ -12,7 +13,7 @@ import {
 } from "@/data/leads";
 import { formatNumberSpaces, formatUsd } from "@/lib/currency";
 import { PILL_SPRING, TAP_SCALE } from "@/lib/motion";
-import { useApp } from "../AppProvider";
+import { getCarHref, useApp } from "../AppProvider";
 import { WhatsAppIcon } from "../BrandIcons";
 
 const LEAD_STATUS_OPTIONS: LeadStatus[] = [
@@ -36,10 +37,12 @@ export function LeadsPanel({
   actor: string;
   onPublishLead: (lead: Lead) => void;
 }) {
-  const { leads, updateLeadStatus, deleteLead, lang, t, showToast } = useApp();
+  const { leads, updateLeadStatus, updateLeadNote, deleteLead, lang, t, showToast } = useApp();
   const [typeFilter, setTypeFilter] = useState<LeadType | "all">("all");
   const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
 
   const filtered = useMemo(() => {
     return leads.filter((l) => {
@@ -203,6 +206,60 @@ export function LeadsPanel({
                       </p>
                     )}
 
+                    {/* Internal Manager Note */}
+                    {editingNoteId === lead.id ? (
+                      <div className="mt-2.5 flex items-center gap-1.5 max-w-[520px]">
+                        <input
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              updateLeadNote(lead.id, noteDraft, actor);
+                              setEditingNoteId(null);
+                            }
+                            if (e.key === "Escape") setEditingNoteId(null);
+                          }}
+                          autoFocus
+                          placeholder={t.admin.leadNotePlaceholder}
+                          className="flex-1 h-8 px-3 rounded-full bg-[var(--bg-control)] border border-[var(--accent-primary)] text-[12px] text-[var(--text-primary)] outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateLeadNote(lead.id, noteDraft, actor);
+                            setEditingNoteId(null);
+                          }}
+                          className="h-8 px-3 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[11.5px] font-semibold cursor-pointer shrink-0"
+                        >
+                          {t.admin.saveNote}
+                        </button>
+                      </div>
+                    ) : lead.managerNote ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingNoteId(lead.id);
+                          setNoteDraft(lead.managerNote ?? "");
+                        }}
+                        className="mt-2 inline-flex items-start gap-1.5 text-left rounded-[10px] bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] px-2.5 py-1.5 text-[12px] text-[var(--text-primary)] cursor-pointer transition-colors"
+                      >
+                        <MessageSquare strokeWidth={1.6} className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0 mt-0.5" />
+                        <span>{lead.managerNote}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingNoteId(lead.id);
+                          setNoteDraft("");
+                        }}
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+                      >
+                        <MessageSquare strokeWidth={1.6} className="w-3 h-3" />
+                        <span>{t.admin.leadNotePlaceholder}</span>
+                      </button>
+                    )}
+
                     {/* Attached seller photos */}
                     {lead.photos && lead.photos.length > 0 && (
                       <div className="mt-2.5 flex items-center gap-2">
@@ -274,6 +331,16 @@ export function LeadsPanel({
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
+                    {lead.status === "published" && lead.publishedCarId && (
+                      <Link
+                        href={getCarHref(lead.publishedCarId)}
+                        className="h-8 px-3 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>{t.admin.openPublishedLot}</span>
+                        <ExternalLink strokeWidth={1.7} className="w-3 h-3" />
+                      </Link>
+                    )}
+
                     {lead.type === "sell" && lead.status !== "published" && (
                       <motion.button
                         type="button"

@@ -28,6 +28,7 @@ export type Lead = {
   budgetRange?: string;
   // Common
   comment?: string;
+  managerNote?: string;
   publishedCarId?: string;
 };
 
@@ -80,6 +81,7 @@ export const INITIAL_LEADS: Lead[] = [
     priceUsd: 19400,
     mileageKm: 48000,
     comment: "Корейская сборка, растаможена, находится в Оше. Созвонились, жду фото салона.",
+    managerNote: "Созвонились, ждём доп. фото салона и ПТС до 18:00.",
   },
 ];
 

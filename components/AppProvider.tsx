@@ -51,6 +51,7 @@ type AppContextValue = {
   auditLogs: AuditEntry[];
   favorites: string[];
   compareIds: string[];
+  recentlyViewed: string[];
   lang: Lang;
   currency: Currency;
   theme: Theme;
@@ -63,6 +64,7 @@ type AppContextValue = {
   requestModalTab: RequestTab;
   requestModalContextCar: Car | null;
   isCompareOpen: boolean;
+  storyCar: Car | null;
   toast: ToastState;
   hydrated: boolean;
   setLang: (lang: Lang) => void;
@@ -74,8 +76,12 @@ type AppContextValue = {
   toggleFavorite: (carId: string) => void;
   toggleCompare: (carId: string) => void;
   clearCompare: () => void;
+  recordCarView: (carId: string) => void;
+  clearRecentlyViewed: () => void;
   openCompare: () => void;
   closeCompare: () => void;
+  openStoryModal: (car: Car) => void;
+  closeStoryModal: () => void;
   openVerifyModal: (prefill?: string) => void;
   closeVerifyModal: () => void;
   openRequestModal: (tab?: RequestTab, contextCar?: Car | null) => void;
@@ -85,6 +91,7 @@ type AppContextValue = {
   // Car CRUD
   updateCarStatus: (carId: string, status: CarStatus, actor?: string) => void;
   updateCarPrice: (carId: string, priceUsd: number, actor?: string) => void;
+  advanceTransitStep: (carId: string, actor?: string) => void;
   addCar: (newCar: Omit<Car, "id" | "lot" | "createdOrder">, actor?: string) => Car;
   updateCar: (carId: string, patch: Partial<Car>, actor?: string) => void;
   deleteCar: (carId: string, actor?: string) => void;
@@ -92,6 +99,7 @@ type AppContextValue = {
   // Leads CRM
   addLead: (payload: Omit<Lead, "id" | "code" | "status" | "createdAt">) => Lead;
   updateLeadStatus: (leadId: string, status: LeadStatus, actor?: string) => void;
+  updateLeadNote: (leadId: string, note: string, actor?: string) => void;
   linkLeadToCar: (leadId: string, carId: string, actor?: string) => void;
   deleteLead: (leadId: string, actor?: string) => void;
   // Managers (Anti-Scam registry)
@@ -111,6 +119,7 @@ const MANAGERS_STORAGE_KEY = "askar_auto_managers_v1";
 const RATE_STORAGE_KEY = "askar_auto_rate_v1";
 const AUDIT_STORAGE_KEY = "askar_auto_audit_v1";
 const FAVS_STORAGE_KEY = "askar_avto_favs_v1";
+const RECENT_STORAGE_KEY = "askar_auto_recent_v1";
 const THEME_STORAGE_KEY = "askar_avto_theme";
 const LANG_STORAGE_KEY = "askar_avto_lang";
 const CURRENCY_STORAGE_KEY = "askar_avto_currency";
@@ -125,6 +134,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(INITIAL_AUDIT_LOGS);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
+  const [storyCar, setStoryCar] = useState<Car | null>(null);
   const [lang, setLangState] = useState<Lang>("ru");
   const [currency, setCurrencyState] = useState<Currency>("USD");
   const [theme, setThemeState] = useState<Theme>("light");
@@ -170,6 +181,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedFavs) {
         const parsedFavs = JSON.parse(savedFavs) as string[];
         if (Array.isArray(parsedFavs)) setFavorites(parsedFavs);
+      }
+      const savedRecent = localStorage.getItem(RECENT_STORAGE_KEY);
+      if (savedRecent) {
+        const parsedRecent = JSON.parse(savedRecent) as string[];
+        if (Array.isArray(parsedRecent)) setRecentlyViewed(parsedRecent.slice(0, 4));
       }
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
       if (savedTheme === "dark" || savedTheme === "light") {
@@ -533,6 +549,123 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [leads, logAction, persist]
   );
 
+  const updateLeadNote = useCallback(
+    (leadId: string, note: string, actor = "Менеджер") => {
+      const targetLabel = leads.find((l) => l.id === leadId)?.code ?? leadId;
+      setLeads((prev) => {
+        const next = prev.map((l) =>
+          l.id === leadId ? { ...l, managerNote: note.trim() } : l
+        );
+        persist(LEADS_STORAGE_KEY, next);
+        return next;
+      });
+      logAction(actor, "Обновил заметку к заявке", targetLabel);
+      showToast(DICTIONARY[lang].admin.carUpdated, "success");
+    },
+    [lang, leads, logAction, persist, showToast]
+  );
+
+  const recordCarView = useCallback(
+    (carId: string) => {
+      setRecentlyViewed((prev) => {
+        let base = prev;
+        if (prev.length === 0) {
+          try {
+            const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw) as string[];
+              if (Array.isArray(parsed)) base = parsed;
+            }
+          } catch {
+            // ignore
+          }
+        }
+        const next = [carId, ...base.filter((id) => id !== carId)].slice(0, 4);
+        persist(RECENT_STORAGE_KEY, next);
+        return next;
+      });
+    },
+    [persist]
+  );
+
+  const clearRecentlyViewed = useCallback(() => {
+    setRecentlyViewed([]);
+    try {
+      localStorage.removeItem(RECENT_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const openStoryModal = useCallback((car: Car) => setStoryCar(car), []);
+  const closeStoryModal = useCallback(() => setStoryCar(null), []);
+
+  const advanceTransitStep = useCallback(
+    (carId: string, actor = "Менеджер") => {
+      const target = cars.find((c) => c.id === carId);
+      if (!target || target.status !== "in_transit" || !target.transit) return;
+
+      const curStep = target.transit.step;
+      const dest = target.transit.destination;
+      const destRu = dest === "osh" ? "Ош" : "Бишкек";
+      const destKg = dest === "osh" ? "Ош" : "Бишкек";
+
+      if (curStep >= 2) {
+        // Arrived in Kyrgyzstan -> transition directly to available
+        const nextCars = cars.map((c) =>
+          c.id === carId
+            ? {
+                ...c,
+                status: "available" as const,
+                location: dest,
+                transit: undefined,
+              }
+            : c
+        );
+        setCars(nextCars);
+        persist(CARS_STORAGE_KEY, nextCars);
+        logAction(actor, `Прибыло (${destRu}) → «В наличии»`, `${target.lot} ${target.brand} ${target.model}`);
+        showToast(DICTIONARY[lang].admin.transitArrivedToast, "success");
+        return;
+      }
+
+      const nextStep = (curStep + 1) as 0 | 1 | 2 | 3;
+      const progressMap: Record<number, number> = { 0: 25, 1: 50, 2: 75, 3: 100 };
+      const pointRuMap: Record<number, string> = {
+        1: "Погрузка в порту отправки",
+        2: `В пути к границе КР (${destRu})`,
+        3: `Прибыло: ${destRu}`,
+      };
+      const pointKgMap: Record<number, string> = {
+        1: "Портто жүктөлүүдө",
+        2: `КР чек арасына жолдо (${destKg})`,
+        3: `Келди: ${destKg}`,
+      };
+      const nextDays = Math.max(2, target.transit.etaDays - 5);
+
+      const nextCars = cars.map((c) =>
+        c.id === carId && c.transit
+          ? {
+              ...c,
+              transit: {
+                ...c.transit,
+                step: nextStep,
+                progress: progressMap[nextStep] ?? 75,
+                etaDays: nextDays,
+                currentPointRu: pointRuMap[nextStep] ?? c.transit.currentPointRu,
+                currentPointKg: pointKgMap[nextStep] ?? c.transit.currentPointKg,
+              },
+            }
+          : c
+      );
+      setCars(nextCars);
+      persist(CARS_STORAGE_KEY, nextCars);
+      logAction(actor, `Доставка: этап ${nextStep + 1}/4`, `${target.lot} ${target.brand} ${target.model}`);
+      showToast(DICTIONARY[lang].admin.statusUpdated, "success");
+    },
+    [cars, lang, logAction, persist, showToast]
+  );
+
   const deleteLead = useCallback(
     (leadId: string, actor = "Менеджер") => {
       const existing = leads.find((l) => l.id === leadId);
@@ -686,6 +819,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuditLogs(INITIAL_AUDIT_LOGS);
     setFavorites([]);
     setCompareIds([]);
+    setRecentlyViewed([]);
     try {
       localStorage.removeItem(CARS_STORAGE_KEY);
       localStorage.removeItem(LEADS_STORAGE_KEY);
@@ -693,6 +827,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem(RATE_STORAGE_KEY);
       localStorage.removeItem(AUDIT_STORAGE_KEY);
       localStorage.removeItem(FAVS_STORAGE_KEY);
+      localStorage.removeItem(RECENT_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -708,6 +843,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       auditLogs,
       favorites,
       compareIds,
+      recentlyViewed,
       lang,
       currency,
       theme,
@@ -720,6 +856,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestModalTab,
       requestModalContextCar,
       isCompareOpen,
+      storyCar,
       toast,
       hydrated,
       setLang,
@@ -731,8 +868,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleFavorite,
       toggleCompare,
       clearCompare,
+      recordCarView,
+      clearRecentlyViewed,
       openCompare,
       closeCompare,
+      openStoryModal,
+      closeStoryModal,
       openVerifyModal,
       closeVerifyModal,
       openRequestModal,
@@ -741,12 +882,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       logAction,
       updateCarStatus,
       updateCarPrice,
+      advanceTransitStep,
       addCar,
       updateCar,
       deleteCar,
       duplicateCar,
       addLead,
       updateLeadStatus,
+      updateLeadNote,
       linkLeadToCar,
       deleteLead,
       addManager,
@@ -765,6 +908,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       auditLogs,
       favorites,
       compareIds,
+      recentlyViewed,
       lang,
       currency,
       theme,
@@ -776,6 +920,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestModalTab,
       requestModalContextCar,
       isCompareOpen,
+      storyCar,
       toast,
       hydrated,
       setLang,
@@ -785,8 +930,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleFavorite,
       toggleCompare,
       clearCompare,
+      recordCarView,
+      clearRecentlyViewed,
       openCompare,
       closeCompare,
+      openStoryModal,
+      closeStoryModal,
       openVerifyModal,
       closeVerifyModal,
       openRequestModal,
@@ -795,12 +944,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       logAction,
       updateCarStatus,
       updateCarPrice,
+      advanceTransitStep,
       addCar,
       updateCar,
       deleteCar,
       duplicateCar,
       addLead,
       updateLeadStatus,
+      updateLeadNote,
       linkLeadToCar,
       deleteLead,
       addManager,

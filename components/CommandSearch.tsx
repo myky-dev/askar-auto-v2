@@ -30,6 +30,7 @@ export function CommandSearch({
 }: CommandSearchProps) {
   const {
     cars,
+    recentlyViewed,
     currency,
     exchangeRate,
     lang,
@@ -99,6 +100,15 @@ export function CommandSearch({
   }, [mode, focused]);
 
   const trimmed = searchQuery.trim().toLowerCase();
+
+  const recentCars = useMemo(
+    () =>
+      recentlyViewed
+        .slice(0, 3)
+        .map((id) => cars.find((c) => c.id === id))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c)),
+    [recentlyViewed, cars]
+  );
 
   const matches = useMemo(() => {
     if (!trimmed) return [];
@@ -185,6 +195,30 @@ export function CommandSearch({
     <div className="p-2">
       {!trimmed ? (
         <>
+          {recentCars.length > 0 && (
+            <div className="mb-1.5 pb-2 border-b border-[var(--border-hairline)]">
+              <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                {t.recent.title}
+              </div>
+              <div className="flex flex-wrap gap-1.5 px-2">
+                {recentCars.map((rc) => (
+                  <button
+                    key={rc.id}
+                    type="button"
+                    onClick={() => navigateTo(getCarHref(rc.id))}
+                    className="h-8 pl-1.5 pr-3 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                  >
+                    <img
+                      src={assetUrl(rc.images[0])}
+                      alt={rc.model}
+                      className="w-6 h-4 rounded-full object-cover shrink-0"
+                    />
+                    <span>{rc.model}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
             {t.quickRoutes}
           </div>

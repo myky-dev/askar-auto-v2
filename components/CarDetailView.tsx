@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,11 +10,13 @@ import {
   ChevronRight,
   Copy,
   Heart,
+  Link2,
   Maximize2,
   Phone,
   Scale,
   Share2,
   ShieldCheck,
+  Smartphone,
   Video,
   X,
 } from "lucide-react";
@@ -31,6 +33,7 @@ export function CarDetailView({ id }: { id: string }) {
     cars,
     managers,
     exchangeRate,
+    hydrated,
     lang,
     currency,
     t,
@@ -38,6 +41,8 @@ export function CarDetailView({ id }: { id: string }) {
     toggleFavorite,
     compareIds,
     toggleCompare,
+    recordCarView,
+    openStoryModal,
     showToast,
     openVerifyModal,
     openRequestModal,
@@ -62,13 +67,41 @@ export function CarDetailView({ id }: { id: string }) {
   const [callOpen, setCallOpen] = useState(false);
   const [mobileCallOpen, setMobileCallOpen] = useState(false);
   const [phoneCopiedState, setPhoneCopiedState] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<HTMLDivElement>(null);
+  const swipeStartX = useRef<number | null>(null);
+  const swipeStartY = useRef<number | null>(null);
 
   useEffect(() => {
     setActiveIndex(0);
     setCallOpen(false);
     setMobileCallOpen(false);
     setPhoneCopiedState(false);
+    setShareOpen(false);
   }, [id]);
+
+  useEffect(() => {
+    if (hydrated && car) recordCarView(car.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, car?.id]);
+
+  useEffect(() => {
+    if (!shareOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (shareRef.current && !shareRef.current.contains(e.target as Node)) {
+        setShareOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShareOpen(false);
+    };
+    window.addEventListener("mousedown", onOutside);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("mousedown", onOutside);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [shareOpen]);
 
   useEffect(() => {
     if (!lightboxOpen || !car) return;
@@ -184,6 +217,23 @@ export function CarDetailView({ id }: { id: string }) {
   const totalImgs = car.images.length;
   const safeIdx = Math.min(activeIndex, totalImgs - 1);
 
+  const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    swipeStartX.current = e.touches[0].clientX;
+    swipeStartY.current = e.touches[0].clientY;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null || swipeStartY.current === null || totalImgs <= 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX.current;
+    const dy = e.changedTouches[0].clientY - swipeStartY.current;
+    swipeStartX.current = null;
+    swipeStartY.current = null;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) setActiveIndex((prev) => (prev + 1) % totalImgs);
+      else setActiveIndex((prev) => (prev - 1 + totalImgs) % totalImgs);
+    }
+  };
+
   return (
     <div className="max-w-[1360px] mx-auto px-3 sm:px-5 pt-2 sm:pt-4 pb-16">
       {/* Breadcrumb & Lot Coordination Bar */}
@@ -249,17 +299,64 @@ export function CarDetailView({ id }: { id: string }) {
           >
             <Scale strokeWidth={1.65} className="w-3.5 h-3.5" />
           </motion.button>
-          <motion.button
-            type="button"
-            whileTap={TAP_SCALE}
-            onClick={() => handleCopy(window.location.href, t.detail.shareCopied)}
-            aria-label={t.detail.share}
-            title={t.detail.share}
-            className="h-8 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-[var(--border-card-hover)] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-primary)] cursor-pointer transition-colors"
-          >
-            <Share2 strokeWidth={1.6} className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{t.detail.share}</span>
-          </motion.button>
+          <div ref={shareRef} className="relative">
+            <motion.button
+              type="button"
+              whileTap={TAP_SCALE}
+              onClick={() => setShareOpen((v) => !v)}
+              aria-label={t.detail.share}
+              aria-expanded={shareOpen}
+              title={t.detail.share}
+              className="h-8 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-[var(--border-card-hover)] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              <Share2 strokeWidth={1.6} className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.detail.share}</span>
+            </motion.button>
+            <AnimatePresence>
+              {shareOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                  transition={APPLE_SPRING}
+                  className="absolute right-0 top-[calc(100%+8px)] z-30 w-[238px] p-1.5 rounded-[18px] liquid-glass-popover space-y-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleCopy(window.location.href, t.detail.shareCopied);
+                      setShareOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-control-hover)] cursor-pointer transition-colors text-left"
+                  >
+                    <Link2 strokeWidth={1.65} className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
+                    <span>{t.detail.copyLink}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShareOpen(false);
+                      openStoryModal(car);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-control-hover)] cursor-pointer transition-colors text-left"
+                  >
+                    <Smartphone strokeWidth={1.65} className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <span>{t.detail.storyCard}</span>
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`${title}, ${car.year} — ${price.primary}\n${typeof window !== "undefined" ? window.location.href : ""}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setShareOpen(false)}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-control-hover)] transition-colors text-left"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                    <span>{t.detail.shareWhatsapp}</span>
+                  </a>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <motion.button
             type="button"
             whileTap={TAP_SCALE}
@@ -284,7 +381,11 @@ export function CarDetailView({ id }: { id: string }) {
         <div className="lg:col-span-7 xl:col-span-8 space-y-5">
           {/* Hero Gallery */}
           <div className="showroom-card rounded-[26px] p-1.5">
-            <div className="relative aspect-[16/10] w-full rounded-[20px] overflow-hidden bg-[var(--bg-subtle)] group">
+            <div
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+              className="relative aspect-[16/10] w-full rounded-[20px] overflow-hidden bg-[var(--bg-subtle)] group touch-pan-y"
+            >
               <AnimatePresence mode="sync" initial={false}>
                 <motion.img
                   key={car.images[safeIdx]}
@@ -987,7 +1088,11 @@ export function CarDetailView({ id }: { id: string }) {
                   <X strokeWidth={1.9} className="w-5 h-5" />
                 </button>
               </div>
-              <div className="relative w-full aspect-[16/10] rounded-[22px] overflow-hidden bg-black">
+              <div
+                onTouchStart={handleGalleryTouchStart}
+                onTouchEnd={handleGalleryTouchEnd}
+                className="relative w-full aspect-[16/10] rounded-[22px] overflow-hidden bg-black touch-pan-y"
+              >
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={car.images[safeIdx]}

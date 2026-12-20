@@ -6,6 +6,7 @@ import { FloatingHeader } from "@/components/FloatingHeader";
 import { VerifyPhoneModal } from "@/components/VerifyPhoneModal";
 import { SubmitRequestModal } from "@/components/SubmitRequestModal";
 import { CompareModal } from "@/components/CompareModal";
+import { StoryCardModal } from "@/components/StoryCardModal";
 import { ToastHost } from "@/components/ToastHost";
 import { Footer } from "@/components/Footer";
 
@@ -30,10 +31,30 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://myky-dev.github.io"),
   title: "Askar Auto — Официальный каталог автомобилей | Бишкек • Ош",
   description:
     "Проверенные автомобили в наличии и в пути из Дубая, Кореи, США и Китая. Официальные филиалы Askar Auto в Бишкеке и Оше.",
+  manifest: `${basePath}/manifest.webmanifest`,
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "Askar Auto",
+    title: "Askar Auto — Официальный каталог автомобилей",
+    description:
+      "Проверенные авто в наличии и в пути из Дубая, Кореи, США и Китая. Бишкек • Ош.",
+    images: [
+      {
+        url: `${basePath}/images/cars/camry-80/front.webp`,
+        width: 1280,
+        height: 800,
+        alt: "Askar Auto — Toyota Camry 80 Hybrid",
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
@@ -82,6 +103,7 @@ export default function RootLayout({
           <VerifyPhoneModal />
           <SubmitRequestModal />
           <CompareModal />
+          <StoryCardModal />
           <ToastHost />
         </AppProvider>
       </body>

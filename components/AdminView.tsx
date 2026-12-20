@@ -9,8 +9,10 @@ import {
   Copy,
   LogOut,
   Pencil,
+  Plane,
   Plus,
   Search,
+  Smartphone,
   Trash2,
   X,
 } from "lucide-react";
@@ -65,8 +67,10 @@ export function AdminView() {
     t,
     updateCarStatus,
     updateCarPrice,
+    advanceTransitStep,
     duplicateCar,
     deleteCar,
+    openStoryModal,
   } = useApp();
 
   const [session, setSession] = useState<AdminSession | null>(null);
@@ -88,9 +92,21 @@ export function AdminView() {
   const [sourceLead, setSourceLead] = useState<Lead | null>(null);
 
   useEffect(() => {
-    setSession(loadAdminSession());
+    const loaded = loadAdminSession();
+    setSession(loaded);
+    if (loaded && loaded.branch !== "all") {
+      setBranchFilter(loaded.branch);
+    }
     setAuthReady(true);
   }, []);
+
+  useEffect(() => {
+    if (session) {
+      setBranchFilter(session.branch !== "all" ? session.branch : "all");
+    }
+  }, [session]);
+
+  const isOwner = session?.role === "owner";
 
   const orderedCars = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -441,6 +457,24 @@ export function AdminView() {
                           </button>
                         )}
                       </div>
+                      {car.status === "in_transit" && car.transit && (
+                        <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-medium text-[#B45309] dark:text-[#FBBF24]">
+                            <Plane strokeWidth={1.7} className="w-3 h-3" />
+                            <span>
+                              {car.transit.step + 1}/4 · {car.transit.progress}%
+                            </span>
+                          </span>
+                          <motion.button
+                            type="button"
+                            whileTap={TAP_SCALE}
+                            onClick={() => advanceTransitStep(car.id, actor)}
+                            className="h-6 px-2.5 rounded-full bg-[#F59E0B]/14 hover:bg-[#F59E0B] text-[#92400E] dark:text-[#FCD34D] hover:text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                          >
+                            {t.admin.transitNextStep}
+                          </motion.button>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -476,6 +510,15 @@ export function AdminView() {
                     <div className="flex items-center justify-end gap-0.5">
                       <button
                         type="button"
+                        onClick={() => openStoryModal(car)}
+                        title={t.detail.storyCard}
+                        aria-label={t.detail.storyCard}
+                        className="w-8 h-8 rounded-full hover:bg-[var(--bg-control)] text-[var(--text-secondary)] hover:text-[#2563EB] inline-flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Smartphone strokeWidth={1.6} className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => openEditDrawer(car)}
                         title={t.admin.editCar}
                         aria-label={t.admin.editCar}
@@ -492,28 +535,42 @@ export function AdminView() {
                       >
                         <Copy strokeWidth={1.6} className="w-3.5 h-3.5" />
                       </button>
-                      {confirmDeleteId === car.id ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            deleteCar(car.id, actor);
-                            setConfirmDeleteId(null);
-                          }}
-                          className="h-7 px-2.5 rounded-full bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
-                        >
-                          {t.admin.confirmDelete}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(car.id)}
-                          title={t.admin.deleteCar}
-                          aria-label={t.admin.deleteCar}
-                          className="w-8 h-8 rounded-full hover:bg-red-500/12 text-[var(--text-tertiary)] hover:text-red-500 inline-flex items-center justify-center cursor-pointer transition-colors"
-                        >
-                          <Trash2 strokeWidth={1.6} className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                      {(() => {
+                        const canDelete =
+                          isOwner || session.branch === "all" || car.location === session.branch;
+                        if (!canDelete) {
+                          return (
+                            <span
+                              title={t.admin.ownerOnlyNotice}
+                              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[var(--text-tertiary)]/40 cursor-not-allowed"
+                            >
+                              <Trash2 strokeWidth={1.6} className="w-3.5 h-3.5" />
+                            </span>
+                          );
+                        }
+                        return confirmDeleteId === car.id ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteCar(car.id, actor);
+                              setConfirmDeleteId(null);
+                            }}
+                            className="h-7 px-2.5 rounded-full bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            {t.admin.confirmDelete}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(car.id)}
+                            title={t.admin.deleteCar}
+                            aria-label={t.admin.deleteCar}
+                            className="w-8 h-8 rounded-full hover:bg-red-500/12 text-[var(--text-tertiary)] hover:text-red-500 inline-flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <Trash2 strokeWidth={1.6} className="w-3.5 h-3.5" />
+                          </button>
+                        );
+                      })()}
                     </div>
                   </div>
                 </motion.div>
@@ -527,9 +584,13 @@ export function AdminView() {
         <LeadsPanel actor={actor} onPublishLead={openFromLeadDrawer} />
       )}
 
-      {activeTab === "managers" && <ManagersPanel actor={actor} />}
+      {activeTab === "managers" && (
+        <ManagersPanel actor={actor} isOwner={isOwner} />
+      )}
 
-      {activeTab === "settings" && <SettingsPanel actor={actor} />}
+      {activeTab === "settings" && (
+        <SettingsPanel actor={actor} isOwner={isOwner} />
+      )}
 
       <CarEditorDrawer
         open={drawerOpen}

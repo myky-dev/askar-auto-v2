@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -14,8 +15,10 @@ import {
   type CarStatus,
   type OriginCountry,
 } from "@/data/cars";
+import { assetUrl } from "@/lib/assets";
+import { getPricePair } from "@/lib/currency";
 import { APPLE_SPRING, PILL_SPRING, TAP_SCALE } from "@/lib/motion";
-import { useApp } from "./AppProvider";
+import { getCarHref, useApp } from "./AppProvider";
 import { CarCard } from "./CarCard";
 import {
   FilterBottomSheet,
@@ -167,6 +170,11 @@ function DropdownPill({
 export function CatalogView() {
   const {
     cars,
+    lang,
+    currency,
+    exchangeRate,
+    recentlyViewed,
+    clearRecentlyViewed,
     t,
     favorites,
     favoritesOnly,
@@ -176,6 +184,14 @@ export function CatalogView() {
     openRequestModal,
     showToast,
   } = useApp();
+
+  const recentlyViewedCars = useMemo(
+    () =>
+      recentlyViewed
+        .map((id) => cars.find((c) => c.id === id))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c)),
+    [recentlyViewed, cars]
+  );
   const searchParams = useSearchParams();
 
   const [status, setStatus] = useState<CarStatus | "all">("all");
@@ -895,8 +911,54 @@ export function CatalogView() {
         </motion.div>
       )}
 
+      {/* Calm Recently Viewed Rail (hidden on first visit until >= 1 car viewed) */}
+      {recentlyViewedCars.length > 0 && (
+        <section className="mt-10 sm:mt-12">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h2 className="font-display font-bold text-[16px] tracking-[-0.02em] text-[var(--text-primary)]">
+              {t.recent.title}
+            </h2>
+            <button
+              type="button"
+              onClick={clearRecentlyViewed}
+              className="text-[12px] font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            >
+              {t.recent.clear}
+            </button>
+          </div>
+          <div className="-mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+            <div className="grid grid-flow-col auto-cols-[248px] sm:auto-cols-[276px] gap-3">
+              {recentlyViewedCars.map((car) => {
+                const pair = getPricePair(car.priceUsd, currency, lang, exchangeRate);
+                return (
+                  <Link
+                    key={car.id}
+                    href={getCarHref(car.id)}
+                    className="showroom-card rounded-[20px] p-1.5 flex items-center gap-2.5 group"
+                  >
+                    <img
+                      src={assetUrl(car.images[0])}
+                      alt={`${car.brand} ${car.model}`}
+                      className="w-20 aspect-[16/10] rounded-[13px] object-cover shrink-0 bg-[var(--bg-subtle)]"
+                    />
+                    <div className="min-w-0 pr-1.5">
+                      <div className="font-display font-bold text-[13px] text-[var(--text-primary)] truncate group-hover:opacity-75 transition-opacity">
+                        {car.brand} {car.model}
+                      </div>
+                      <div className="font-mono-tabular text-[12px] font-semibold text-[var(--text-secondary)] mt-0.5 truncate">
+                        {pair.primary}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Calm Monochrome Sell / Buy Conversion Strip */}
-      <section className="mt-10 sm:mt-12 showroom-card rounded-[26px] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <section className="mt-8 sm:mt-10 showroom-card rounded-[26px] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-display font-bold text-[18px] sm:text-[19px] tracking-[-0.025em] text-[var(--text-primary)]">
             {t.catalogCta.sellTitle}

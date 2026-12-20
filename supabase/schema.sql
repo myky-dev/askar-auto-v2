@@ -77,6 +77,7 @@ create table if not exists public.leads (
   origin text,
   budget_range text,
   comment text,
+  manager_note text,
   published_car_id text references public.cars(id) on delete set null,
   created_at timestamptz not null default now()
 );
