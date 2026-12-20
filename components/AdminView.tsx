@@ -16,7 +16,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { type Car, type CarLocation, type CarStatus } from "@/data/cars";
+import { type Car, type CarLocation, type CarStatus, type OriginCountry } from "@/data/cars";
 import { type Lead } from "@/data/leads";
 import { assetUrl } from "@/lib/assets";
 import { formatUsd } from "@/lib/currency";
@@ -36,29 +36,7 @@ import { SettingsPanel } from "./admin/SettingsPanel";
 type AdminTab = "inventory" | "leads" | "managers" | "settings";
 
 const STATUS_OPTIONS: CarStatus[] = ["available", "in_transit", "reserved", "sold"];
-
-const STATUS_STYLE: Record<CarStatus, { dot: string; activeBg: string; activeText: string }> = {
-  available: {
-    dot: "bg-[#10B981]",
-    activeBg: "bg-[#10B981]/14 border-[#10B981]/35",
-    activeText: "text-[#059669] dark:text-[#34D399]",
-  },
-  in_transit: {
-    dot: "bg-[#F59E0B]",
-    activeBg: "bg-[#F59E0B]/14 border-[#F59E0B]/35",
-    activeText: "text-[#B45309] dark:text-[#FBBF24]",
-  },
-  reserved: {
-    dot: "bg-[#2563EB]",
-    activeBg: "bg-[#2563EB]/14 border-[#2563EB]/35",
-    activeText: "text-[#1D4ED8] dark:text-[#60A5FA]",
-  },
-  sold: {
-    dot: "bg-[#6B7280]",
-    activeBg: "bg-[#6B7280]/16 border-[#6B7280]/35",
-    activeText: "text-[var(--text-primary)]",
-  },
-};
+const ORIGIN_OPTIONS: OriginCountry[] = ["dubai", "korea", "china", "usa"];
 
 export function AdminView() {
   const {
@@ -81,6 +59,7 @@ export function AdminView() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<CarStatus | "all">("all");
   const [branchFilter, setBranchFilter] = useState<CarLocation | "all">("all");
+  const [originFilter, setOriginFilter] = useState<OriginCountry | "all">("all");
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -115,12 +94,23 @@ export function AdminView() {
       .filter((c) => {
         if (statusFilter !== "all" && c.status !== statusFilter) return false;
         if (branchFilter !== "all" && c.location !== branchFilter) return false;
+        if (originFilter !== "all" && c.origin !== originFilter) return false;
         if (!q) return true;
         return `${c.brand} ${c.model} ${c.lot} ${c.year} ${c.vin} ${t.origins[c.origin]}`
           .toLowerCase()
           .includes(q);
       });
-  }, [cars, query, statusFilter, branchFilter, t]);
+  }, [cars, query, statusFilter, branchFilter, originFilter, t]);
+
+  const originCounts = useMemo(
+    () => ({
+      dubai: cars.filter((c) => c.origin === "dubai").length,
+      korea: cars.filter((c) => c.origin === "korea").length,
+      china: cars.filter((c) => c.origin === "china").length,
+      usa: cars.filter((c) => c.origin === "usa").length,
+    }),
+    [cars]
+  );
 
   const counts = useMemo(
     () => ({
@@ -281,7 +271,7 @@ export function AdminView() {
                   <span
                     className={`font-mono-tabular text-[10.5px] sm:text-[11px] px-1.5 py-0.5 rounded-full leading-none ${
                       tab.id === "leads"
-                        ? "bg-[#2563EB] text-white"
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
                         : "text-[var(--text-tertiary)]"
                     }`}
                   >
@@ -308,8 +298,7 @@ export function AdminView() {
                   statusFilter === st ? "ring-1 ring-[var(--accent-primary)]" : ""
                 }`}
               >
-                <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)]">
-                  <span className={`w-2 h-2 rounded-full ${STATUS_STYLE[st].dot}`} />
+                <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
                   {t.statuses[st]}
                 </span>
                 <span className="font-mono-tabular font-bold text-[19px] text-[var(--text-primary)]">
@@ -371,6 +360,30 @@ export function AdminView() {
             </div>
           </div>
 
+          {/* Calm Origin Stock Breakdown Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {ORIGIN_OPTIONS.map((orig) => {
+              const active = originFilter === orig;
+              return (
+                <button
+                  key={orig}
+                  type="button"
+                  onClick={() => setOriginFilter((prev) => (prev === orig ? "all" : orig))}
+                  className={`h-7 px-2.5 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    active
+                      ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                      : "bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span>{t.origins[orig]}</span>
+                  <span className={`font-mono-tabular text-[11px] ${active ? "opacity-80" : "text-[var(--text-tertiary)]"}`}>
+                    {originCounts[orig]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Cars List */}
           <div className="space-y-2.5">
             {orderedCars.map((car) => {
@@ -427,7 +440,7 @@ export function AdminView() {
                               type="button"
                               onClick={() => commitPriceEdit(car.id)}
                               aria-label="Save price"
-                              className="w-6.5 h-6.5 rounded-full bg-[#10B981] text-white inline-flex items-center justify-center cursor-pointer"
+                              className="w-6.5 h-6.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] inline-flex items-center justify-center cursor-pointer"
                             >
                               <Check strokeWidth={2.3} className="w-3.5 h-3.5" />
                             </button>
@@ -459,8 +472,8 @@ export function AdminView() {
                       </div>
                       {car.status === "in_transit" && car.transit && (
                         <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-medium text-[#B45309] dark:text-[#FBBF24]">
-                            <Plane strokeWidth={1.7} className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-medium text-[var(--text-secondary)]">
+                            <Plane strokeWidth={1.65} className="w-3 h-3" />
                             <span>
                               {car.transit.step + 1}/4 · {car.transit.progress}%
                             </span>
@@ -469,7 +482,7 @@ export function AdminView() {
                             type="button"
                             whileTap={TAP_SCALE}
                             onClick={() => advanceTransitStep(car.id, actor)}
-                            className="h-6 px-2.5 rounded-full bg-[#F59E0B]/14 hover:bg-[#F59E0B] text-[#92400E] dark:text-[#FCD34D] hover:text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                            className="h-6 px-2.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--accent-primary)] border border-[var(--border-card-hover)] hover:border-transparent text-[var(--text-primary)] hover:text-[var(--accent-primary-fg)] text-[11px] font-semibold cursor-pointer transition-colors"
                           >
                             {t.admin.transitNextStep}
                           </motion.button>
@@ -490,7 +503,7 @@ export function AdminView() {
                             onClick={() => updateCarStatus(car.id, st, actor)}
                             className={`relative z-10 h-7.5 px-2 sm:px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                               active
-                                ? STATUS_STYLE[st].activeText
+                                ? "text-[var(--text-primary)]"
                                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                             }`}
                           >
@@ -498,7 +511,7 @@ export function AdminView() {
                               <motion.span
                                 layoutId={`admin-status-${car.id}`}
                                 transition={PILL_SPRING}
-                                className={`absolute inset-0 -z-10 rounded-full border ${STATUS_STYLE[st].activeBg}`}
+                                className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                               />
                             )}
                             {t.statuses[st]}

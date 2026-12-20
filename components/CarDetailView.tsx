@@ -11,8 +11,12 @@ import {
   Copy,
   Heart,
   Link2,
+  Lock,
+  MapPin,
   Maximize2,
+  Navigation,
   Phone,
+  Printer,
   Scale,
   Share2,
   ShieldCheck,
@@ -237,7 +241,7 @@ export function CarDetailView({ id }: { id: string }) {
   return (
     <div className="max-w-[1360px] mx-auto px-3 sm:px-5 pt-2 sm:pt-4 pb-16">
       {/* Breadcrumb & Lot Coordination Bar */}
-      <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4 print:hidden">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-[13px] min-w-0"
@@ -353,6 +357,17 @@ export function CarDetailView({ id }: { id: string }) {
                     <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
                     <span>{t.detail.shareWhatsapp}</span>
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShareOpen(false);
+                      window.setTimeout(() => window.print(), 120);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-control-hover)] cursor-pointer transition-colors text-left border-t border-[var(--border-hairline)] mt-1 pt-2.5 rounded-t-none"
+                  >
+                    <Printer strokeWidth={1.65} className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
+                    <span>{t.detail.printSheet}</span>
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -402,33 +417,35 @@ export function CarDetailView({ id }: { id: string }) {
                 />
               </AnimatePresence>
 
-              {/* Status pill top-left — unified calm 6px static dot */}
+              {/* Status pill top-left — editorial micro-glyph, zero colored dots */}
               <div className="absolute top-3 left-3 z-10 pointer-events-none">
-                <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11.5px] font-medium tracking-[-0.005em]">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      car.status === "available"
-                        ? "bg-[#10B981]"
-                        : car.status === "in_transit"
-                        ? "bg-[#F59E0B]"
-                        : car.status === "reserved"
-                        ? "bg-[#2563EB]"
-                        : "bg-[#6B7280]"
-                    }`}
-                  />
+                <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11.5px] font-semibold tracking-[-0.005em]">
                   {car.status === "available" && (
-                    <span>
-                      {t.statuses.available} · {locationLabel}
-                    </span>
+                    <>
+                      <MapPin strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                      <span>
+                        {t.statuses.available} · {locationLabel}
+                      </span>
+                    </>
                   )}
                   {car.status === "in_transit" && (
-                    <span>
-                      {t.statuses.in_transit}
-                      {car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}
-                    </span>
+                    <>
+                      <Navigation strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                      <span>
+                        {t.statuses.in_transit}
+                        {car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}
+                      </span>
+                    </>
                   )}
-                  {car.status === "reserved" && <span>{t.statuses.reserved}</span>}
-                  {car.status === "sold" && <span>{t.statuses.sold}</span>}
+                  {car.status === "reserved" && (
+                    <>
+                      <Lock strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                      <span>{t.statuses.reserved}</span>
+                    </>
+                  )}
+                  {car.status === "sold" && (
+                    <span className="opacity-70">{t.statuses.sold}</span>
+                  )}
                 </div>
               </div>
 
@@ -588,8 +605,8 @@ export function CarDetailView({ id }: { id: string }) {
                               <Check strokeWidth={2.4} className="w-3 h-3" />
                             </span>
                           ) : current ? (
-                            <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.5px] border-[#F59E0B] inline-flex items-center justify-center">
-                              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                            <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.75px] border-[var(--accent-primary)] text-[var(--text-primary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-bold">
+                              {idx + 1}
                             </span>
                           ) : (
                             <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-tertiary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-medium">
@@ -609,7 +626,7 @@ export function CarDetailView({ id }: { id: string }) {
                         <span
                           className={`mt-0.5 text-[11.5px] ${
                             current
-                              ? "text-[#B45309] dark:text-[#FBBF24] font-medium"
+                              ? "text-[var(--text-primary)] font-semibold"
                               : "text-[var(--text-tertiary)]"
                           }`}
                         >
@@ -673,8 +690,8 @@ export function CarDetailView({ id }: { id: string }) {
                             <Check strokeWidth={2.4} className="w-3 h-3" />
                           </span>
                         ) : current ? (
-                          <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.5px] border-[#F59E0B] inline-flex items-center justify-center">
-                            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                          <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border-[1.75px] border-[var(--accent-primary)] text-[var(--text-primary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-bold">
+                            {idx + 1}
                           </span>
                         ) : (
                           <span className="w-5 h-5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-tertiary)] inline-flex items-center justify-center font-mono-tabular text-[10px] font-medium">
@@ -694,7 +711,7 @@ export function CarDetailView({ id }: { id: string }) {
                       <span
                         className={`text-[11.5px] shrink-0 ${
                           current
-                            ? "text-[#B45309] dark:text-[#FBBF24] font-medium"
+                            ? "text-[var(--text-primary)] font-semibold"
                             : "text-[var(--text-tertiary)]"
                         }`}
                       >
@@ -945,7 +962,7 @@ export function CarDetailView({ id }: { id: string }) {
 
       {/* Similar Available Cars */}
       {similarCars.length > 0 && (
-        <section className="mt-12 sm:mt-14">
+        <section className="mt-12 sm:mt-14 print:hidden">
           <h2 className="font-display font-bold text-[20px] sm:text-[22px] tracking-[-0.025em] text-[var(--text-primary)] mb-4">
             {t.detail.similarTitle}
           </h2>
@@ -958,7 +975,7 @@ export function CarDetailView({ id }: { id: string }) {
       )}
 
       {/* Mobile Floating Liquid Glass Bottom Dock + Interactive Call Sheet */}
-      <div className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex flex-col items-center gap-2 pointer-events-none">
+      <div className="fixed bottom-3 inset-x-3 z-40 lg:hidden flex flex-col items-center gap-2 pointer-events-none print:hidden">
         <AnimatePresence>
           {mobileCallOpen && (
             <motion.div

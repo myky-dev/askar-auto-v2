@@ -18,7 +18,7 @@ export function Footer() {
     .join(" · ");
 
   return (
-    <footer className="mt-14 border-t border-[var(--border-hairline)] pb-24 md:pb-8">
+    <footer className="mt-14 border-t border-[var(--border-hairline)] pb-24 md:pb-8 print:hidden">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-5 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[var(--text-secondary)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-center gap-1.5 font-display font-bold text-[var(--text-primary)]">

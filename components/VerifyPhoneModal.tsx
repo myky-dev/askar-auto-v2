@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Copy, MapPin, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Copy, MapPin, ShieldCheck, X } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { VerifiedBadge, WhatsAppIcon } from "./BrandIcons";
 import {
@@ -104,8 +104,8 @@ export function VerifyPhoneModal() {
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#2563EB]/12 text-[#2563EB] flex items-center justify-center shrink-0">
-                  <ShieldCheck strokeWidth={1.7} className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                  <ShieldCheck strokeWidth={1.65} className="w-5 h-5" />
                 </div>
                 <div>
                   <h2
@@ -177,7 +177,7 @@ export function VerifyPhoneModal() {
                 onClick={() => runCheck(demoOfficial)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[12px] font-medium cursor-pointer transition-colors"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                <Check strokeWidth={2.1} className="w-3 h-3 opacity-75 shrink-0" />
                 {t.verifyModal.demoOfficial}
               </button>
               <button
@@ -185,7 +185,7 @@ export function VerifyPhoneModal() {
                 onClick={() => runCheck(DEMO_FAKE_PHONE)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[12px] font-medium cursor-pointer transition-colors"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                <AlertTriangle strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
                 {t.verifyModal.demoFake}
               </button>
             </div>
@@ -232,7 +232,7 @@ export function VerifyPhoneModal() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: -8 }}
                     transition={APPLE_SPRING}
-                    className="rounded-[18px] bg-[#10B981]/10 border border-[#10B981]/25 p-3.5"
+                    className="rounded-[18px] bg-[#10B981]/[0.06] border border-[#10B981]/22 p-3.5"
                   >
                     <div className="flex items-center gap-2 text-[#059669] dark:text-[#34D399] font-semibold text-[13px]">
                       <CheckCircle2 strokeWidth={2} className="w-4 h-4 shrink-0" />
@@ -305,7 +305,7 @@ export function VerifyPhoneModal() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: -8 }}
                     transition={APPLE_SPRING}
-                    className="rounded-[18px] bg-red-500/10 border border-red-500/25 p-3.5"
+                    className="rounded-[18px] bg-red-500/[0.06] border border-red-500/22 p-3.5"
                   >
                     <div className="flex items-start gap-2.5 text-red-600 dark:text-red-400">
                       <AlertTriangle strokeWidth={2} className="w-5 h-5 shrink-0 mt-0.5" />

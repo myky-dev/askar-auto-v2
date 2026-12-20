@@ -16,7 +16,7 @@ export function ManagersPanel({
   actor: string;
   isOwner?: boolean;
 }) {
-  const { managers, addManager, updateManager, deleteManager, t } = useApp();
+  const { managers, addManager, updateManager, deleteManager, lang, t } = useApp();
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -84,7 +84,7 @@ export function ManagersPanel({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-[var(--text-secondary)]">
-          {t.admin.managersTitle} — изменения сразу применяются в проверке номера и футере.
+          {t.admin.managersTitle} — {t.admin.managersDesc}
         </p>
         {isOwner && (
           <motion.button
@@ -128,7 +128,7 @@ export function ManagersPanel({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Имя и фамилия"
+              placeholder={t.admin.managerNamePlaceholder}
               className="h-10 px-3.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] outline-none"
             />
             <input
@@ -141,7 +141,7 @@ export function ManagersPanel({
             <input
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              placeholder="Должность / направление"
+              placeholder={t.admin.managerRolePlaceholder}
               className="h-10 px-3.5 rounded-[12px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] outline-none"
             />
             <div className="flex items-center gap-1.5">
@@ -199,12 +199,12 @@ export function ManagersPanel({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="font-display font-bold text-[15px] text-[var(--text-primary)] truncate">
-                  {m.name}
+                  {lang === "kg" ? m.nameKg : m.name}
                 </span>
                 <VerifiedBadge className="w-3.5 h-3.5 shrink-0" />
               </div>
               <div className="text-[12px] text-[var(--text-secondary)] truncate">
-                {m.role} · {m.branch === "bishkek" ? t.locations.bishkek : t.locations.osh}
+                {lang === "kg" ? m.roleKg : m.role} · {m.branch === "bishkek" ? t.locations.bishkek : t.locations.osh}
               </div>
               <div className="font-mono-tabular text-[12.5px] font-medium text-[var(--text-primary)] mt-0.5">
                 {m.phone}

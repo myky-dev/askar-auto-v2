@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { getManagerById } from "@/data/managers";
 import { assetUrl } from "@/lib/assets";
 import { formatNumberSpaces, getPricePair } from "@/lib/currency";
@@ -238,7 +238,8 @@ export function CompareModal() {
                               {price.primary}
                             </span>
                             {isBestPrice && (
-                              <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#10B981]/12 text-[#059669] dark:text-[#34D399]">
+                              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border border-[var(--border-card-hover)] bg-[var(--bg-control)] text-[var(--text-primary)]">
+                                <Check strokeWidth={2.2} className="w-2.5 h-2.5" />
                                 {t.compare.bestPrice}
                               </span>
                             )}
@@ -261,7 +262,7 @@ export function CompareModal() {
                                     row.mono ? "font-mono-tabular" : ""
                                   } ${
                                     row.highlight
-                                      ? "text-[#059669] dark:text-[#34D399]"
+                                      ? "text-[var(--text-primary)] font-semibold underline decoration-[var(--border-card-hover)] underline-offset-2"
                                       : "text-[var(--text-primary)]"
                                   }`}
                                 >
@@ -285,7 +286,7 @@ export function CompareModal() {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label="WhatsApp"
-                              className="w-9 h-9 rounded-full bg-[#25D366]/14 text-[#15803D] dark:text-[#4ADE80] hover:bg-[#25D366] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+                              className="w-9 h-9 rounded-full bg-[var(--bg-control)] text-[var(--text-primary)] hover:bg-[#25D366] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
                             >
                               <WhatsAppIcon className="w-4 h-4" />
                             </a>

@@ -2,44 +2,48 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #F3F4F6;
+  --bg-canvas: #F2F3F5;
   --bg-card: #FFFFFF;
   --bg-subtle: #EAECEF;
   --bg-control: rgba(12, 13, 16, 0.045);
   --bg-control-hover: rgba(12, 13, 16, 0.08);
-  --border-card: rgba(15, 17, 21, 0.055);
-  --border-card-hover: rgba(15, 17, 21, 0.11);
-  --border-hairline: rgba(15, 17, 21, 0.075);
+  --border-card: rgba(15, 17, 21, 0.06);
+  --border-card-hover: rgba(15, 17, 21, 0.12);
+  --border-hairline: rgba(15, 17, 21, 0.078);
   --text-primary: #0C0D10;
-  --text-secondary: #646873;
-  --text-tertiary: #8A8F9E;
+  --text-secondary: #5E626D;
+  --text-tertiary: #848996;
   --accent-primary: #0C0D10;
   --accent-primary-fg: #FFFFFF;
   --accent-whatsapp: #25D366;
-  --status-available: #10B981;
-  --status-transit: #F59E0B;
-  --status-reserved: #2563EB;
-  --status-sold: #6B7280;
+  --studio-grid-line: rgba(12, 13, 16, 0.036);
+  --studio-dome: rgba(255, 255, 255, 0.92);
+  --studio-sheen: rgba(210, 214, 222, 0.28);
+  --studio-grain-opacity: 0.018;
   --card-shadow: 0 1px 2px rgba(12, 13, 16, 0.025), 0 4px 16px -12px rgba(12, 13, 16, 0.06);
   --card-shadow-hover: 0 2px 6px -2px rgba(12, 13, 16, 0.04), 0 12px 28px -16px rgba(12, 13, 16, 0.11);
 }
 
 .dark {
-  --bg-canvas: #090A0D;
-  --bg-card: #12141A;
-  --bg-subtle: #1A1D26;
+  --bg-canvas: #08090C;
+  --bg-card: #111319;
+  --bg-subtle: #181B23;
   --bg-control: rgba(255, 255, 255, 0.06);
   --bg-control-hover: rgba(255, 255, 255, 0.10);
-  --border-card: rgba(255, 255, 255, 0.065);
-  --border-card-hover: rgba(255, 255, 255, 0.13);
-  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-card: rgba(255, 255, 255, 0.068);
+  --border-card-hover: rgba(255, 255, 255, 0.14);
+  --border-hairline: rgba(255, 255, 255, 0.085);
   --text-primary: #F5F6F8;
-  --text-secondary: #8A8F9E;
-  --text-tertiary: #646873;
+  --text-secondary: #9095A3;
+  --text-tertiary: #666B78;
   --accent-primary: #FFFFFF;
   --accent-primary-fg: #0C0D10;
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 20px -14px rgba(0, 0, 0, 0.42);
-  --card-shadow-hover: 0 4px 14px -8px rgba(0, 0, 0, 0.36), 0 16px 36px -18px rgba(0, 0, 0, 0.56);
+  --studio-grid-line: rgba(255, 255, 255, 0.036);
+  --studio-dome: rgba(255, 255, 255, 0.055);
+  --studio-sheen: rgba(140, 148, 164, 0.06);
+  --studio-grain-opacity: 0.028;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 20px -14px rgba(0, 0, 0, 0.44);
+  --card-shadow-hover: 0 4px 14px -8px rgba(0, 0, 0, 0.38), 0 16px 36px -18px rgba(0, 0, 0, 0.58);
 }
 
 @theme inline {
@@ -237,12 +241,78 @@
   scrollbar-width: none;
 }
 
-.status-dot-live {
-  position: relative;
+/* Studio-Grade Architectural Canvas — Cyclorama + Masked Drafting Grid + Micro-Grain */
+.studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.studio-cyclorama {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 92% 52% at 50% -6%, var(--studio-dome) 0%, transparent 66%),
+    radial-gradient(ellipse 56% 42% at 88% 12%, var(--studio-sheen) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 36% at 12% 8%, var(--studio-sheen) 0%, transparent 64%);
+}
+
+.studio-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--studio-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--studio-grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 58% at 50% 0%, #000 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 84% 58% at 50% 0%, #000 0%, transparent 82%);
+}
+
+.studio-grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--studio-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Showroom Print / PDF 1-Page Spec Sheet */
+@media print {
+  .studio-backdrop,
+  .print-hide,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0C0D10 !important;
+  }
+
+  .showroom-card {
+    box-shadow: none !important;
+    border: 1px solid #D4D7DD !important;
+    break-inside: avoid;
+    background: #FFFFFF !important;
+  }
+
+  .liquid-glass,
+  .liquid-glass-badge {
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #D4D7DD !important;
+    box-shadow: none !important;
+    color: #0C0D10 !important;
   }
 }

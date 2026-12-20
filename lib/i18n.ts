@@ -178,6 +178,7 @@ export type Dictionary = {
     copyLink: string;
     shareWhatsapp: string;
     storyCard: string;
+    printSheet: string;
     notFoundTitle: string;
     notFoundDesc: string;
     trackingTitle: string;
@@ -322,6 +323,17 @@ export type Dictionary = {
     saveNote: string;
     openPublishedLot: string;
     ownerOnlyNotice: string;
+    quickDemoLabel: string;
+    managersDesc: string;
+    managerNamePlaceholder: string;
+    managerRolePlaceholder: string;
+    leadVerifyBanner: string;
+    photosCount: (n: number) => string;
+    makeCover: string;
+    transitDaysPlaceholder: string;
+    transitPointPlaceholder: string;
+    prodTitle: string;
+    prodItems: [string, string, string, string, string, string];
     importOk: string;
     importFail: string;
     auditTitle: string;
@@ -529,6 +541,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       copyLink: "Скопировать ссылку",
       shareWhatsapp: "Отправить в WhatsApp",
       storyCard: "Карточка для Stories (9:16)",
+      printSheet: "Распечатать / PDF",
       notFoundTitle: "Автомобиль не найден",
       notFoundDesc: "Возможно, лот был удалён или ссылка устарела.",
       trackingTitle: "Доставка в Кыргызстан",
@@ -680,6 +693,24 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       saveNote: "Сохранить",
       openPublishedLot: "Открыть лот",
       ownerOnlyNotice: "Доступно только владельцу. Менеджер видит данные в режиме чтения.",
+      quickDemoLabel: "Быстрый демо-вход",
+      managersDesc: "Изменения сразу применяются в проверке номера и футере.",
+      managerNamePlaceholder: "Имя и фамилия",
+      managerRolePlaceholder: "Должность / направление",
+      leadVerifyBanner: "Проверьте двигатель, привод, пробег и замените демо-фото на реальные снимки автомобиля перед публикацией.",
+      photosCount: (n) => `Фотографии (${n})`,
+      makeCover: "Сделать обложкой",
+      transitDaysPlaceholder: "Дней (10)",
+      transitPointPlaceholder: "Текущая точка",
+      prodTitle: "Готовность к продакшн-запуску (10 000+ посетителей)",
+      prodItems: [
+        "Отдельный поддомен admin.askarauto.kg за Cloudflare Access / IP-листом",
+        "SQL-схема и сиды готовы в supabase/schema.sql и supabase/seed.sql",
+        "Мгновенные уведомления о заявках #REQ в Telegram-группу менеджеров",
+        "Cloudflare Turnstile + rate-limit на API против спам-ботов",
+        "Фото в Cloudflare R2 / Supabase Storage с авто-очисткой EXIF",
+        "Серверный аудит, 2FA (TOTP) и раздельные роли (Owner / Manager)",
+      ],
       importOk: "Данные успешно восстановлены",
       importFail: "Некорректный JSON файл",
       auditTitle: "Журнал последних действий",
@@ -886,6 +917,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       copyLink: "Шилтемени көчүрүү",
       shareWhatsapp: "WhatsApp'ка жөнөтүү",
       storyCard: "Stories карточкасы (9:16)",
+      printSheet: "Басып чыгаруу / PDF",
       notFoundTitle: "Унаа табылган жок",
       notFoundDesc: "Мүмкүн, лот өчүрүлгөн же шилтеме эскирген.",
       trackingTitle: "Кыргызстанга жеткирүү",
@@ -1037,6 +1069,24 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       saveNote: "Сактоо",
       openPublishedLot: "Лотту ачуу",
       ownerOnlyNotice: "Жетекчи үчүн гана жеткиликтүү. Менеджер көрүү режиминде.",
+      quickDemoLabel: "Тез демо-кирүү",
+      managersDesc: "Өзгөрүүлөр номур текшерүүгө жана футерге дароо колдонулат.",
+      managerNamePlaceholder: "Аты-жөнү",
+      managerRolePlaceholder: "Кызматы / багыты",
+      leadVerifyBanner: "Жарыялоодон мурун кыймылдаткычты, жүрүштү текшерип, демо-сүрөттөрдү унаанын чыныгы сүрөттөрүнө алмаштырыңыз.",
+      photosCount: (n) => `Сүрөттөр (${n})`,
+      makeCover: "Башкы сүрөт кылуу",
+      transitDaysPlaceholder: "Күн (10)",
+      transitPointPlaceholder: "Учурдагы жери",
+      prodTitle: "Продакшн-ишке киргизүүгө даярдык (10 000+ колдонуучу)",
+      prodItems: [
+        "Өзүнчө admin.askarauto.kg поддомени Cloudflare Access / IP коргоосунда",
+        "SQL-схема жана баштапкы маалыматтар supabase/schema.sql жана seed.sql",
+        "#REQ өтүнмөлөрү боюнча Telegram тобуна дароо билдирүүлөр",
+        "Спам-боттордон Cloudflare Turnstile + API rate-limit",
+        "EXIF тазалоосу бар Cloudflare R2 / Supabase Storage сүрөт сактоочу жайы",
+        "Сервердик аудит, 2FA (TOTP) жана бөлүнгөн ролдор (Owner / Manager)",
+      ],
       importOk: "Маалыматтар калыбына келтирилди",
       importFail: "Туура эмес JSON файл",
       auditTitle: "Акыркы аракеттер журналы",

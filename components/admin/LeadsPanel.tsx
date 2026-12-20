@@ -23,13 +23,6 @@ const LEAD_STATUS_OPTIONS: LeadStatus[] = [
   "closed",
 ];
 
-const LEAD_STATUS_STYLE: Record<LeadStatus, string> = {
-  new: "text-[#1D4ED8] dark:text-[#60A5FA] bg-[#2563EB]/12 border-[#2563EB]/30",
-  in_progress: "text-[#B45309] dark:text-[#FBBF24] bg-[#F59E0B]/14 border-[#F59E0B]/30",
-  published: "text-[#059669] dark:text-[#34D399] bg-[#10B981]/14 border-[#10B981]/30",
-  closed: "text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-[var(--border-hairline)]",
-};
-
 export function LeadsPanel({
   actor,
   onPublishLead,
@@ -125,7 +118,9 @@ export function LeadsPanel({
           {filtered.map((lead) => {
             const waDigits = cleanPhoneHref(lead.phone);
             const waMsg = encodeURIComponent(
-              `Здравствуйте, ${lead.name}! Это Askar Auto по вашей заявке ${lead.code}. Удобно уточнить пару деталей?`
+              lang === "kg"
+                ? `Саламатсызбы, ${lead.name}! Бул Askar Auto, сиздин ${lead.code} өтүнмөңүз боюнча жазып жатабыз.`
+                : `Здравствуйте, ${lead.name}! Это Askar Auto по вашей заявке ${lead.code}. Удобно уточнить пару деталей?`
             );
             const cityLabel =
               lead.city === "bishkek"
@@ -149,8 +144,8 @@ export function LeadsPanel({
                       <span
                         className={`px-2 py-0.5 rounded-full font-semibold ${
                           lead.type === "sell"
-                            ? "bg-[#10B981]/12 text-[#059669] dark:text-[#34D399]"
-                            : "bg-[#2563EB]/12 text-[#1D4ED8] dark:text-[#60A5FA]"
+                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                            : "border border-[var(--border-card-hover)] text-[var(--text-primary)]"
                         }`}
                       >
                         {t.admin.leadTypes[lead.type]}
@@ -313,7 +308,7 @@ export function LeadsPanel({
                           onClick={() => updateLeadStatus(lead.id, st, actor)}
                           className={`relative z-10 h-7.5 px-2 sm:px-3 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                             active
-                              ? LEAD_STATUS_STYLE[st].split(" ").slice(0, 2).join(" ")
+                              ? "text-[var(--text-primary)]"
                               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
@@ -321,7 +316,7 @@ export function LeadsPanel({
                             <motion.span
                               layoutId={`lead-status-${lead.id}`}
                               transition={PILL_SPRING}
-                              className={`absolute inset-0 -z-10 rounded-full border ${LEAD_STATUS_STYLE[st]}`}
+                              className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
                             />
                           )}
                           {t.admin.leadStatuses[st]}
@@ -357,7 +352,7 @@ export function LeadsPanel({
                       href={`https://wa.me/${waDigits}?text=${waMsg}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-8 px-3 rounded-full bg-[#25D366]/14 text-[#15803D] dark:text-[#4ADE80] hover:bg-[#25D366] hover:text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      className="h-8 px-3 rounded-full bg-[var(--bg-control)] hover:bg-[#25D366] text-[var(--text-primary)] hover:text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <WhatsAppIcon className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>

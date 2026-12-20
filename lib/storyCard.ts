@@ -243,7 +243,7 @@ export async function renderCarStoryCard(
   }
   ctx.restore();
 
-  // Status badge on photo
+  // Clean typographic status badge on photo (zero colored dots)
   const locationLabel =
     car.location === "bishkek"
       ? t.locations.bishkek
@@ -256,17 +256,9 @@ export async function renderCarStoryCard(
       : car.status === "in_transit"
       ? `${t.statuses.in_transit}${car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}`
       : t.statuses[car.status];
-  const dotColor =
-    car.status === "available"
-      ? "#10B981"
-      : car.status === "in_transit"
-      ? "#F59E0B"
-      : car.status === "reserved"
-      ? "#2563EB"
-      : "#6B7280";
 
-  ctx.font = `600 26px ${bodyFont}`;
-  const badgeW = ctx.measureText(statusText).width + 78;
+  ctx.font = `600 25px ${bodyFont}`;
+  const badgeW = ctx.measureText(statusText).width + 54;
   drawRoundedRect(ctx, imgX + 26, imgY + 26, badgeW, 56, 28);
   ctx.fillStyle = palette.badgeBg;
   ctx.fill();
@@ -274,14 +266,9 @@ export async function renderCarStoryCard(
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(imgX + 54, imgY + 54, 7.5, 0, Math.PI * 2);
-  ctx.fillStyle = dotColor;
-  ctx.fill();
-
   ctx.fillStyle = palette.text;
   ctx.textBaseline = "middle";
-  ctx.fillText(statusText, imgX + 74, imgY + 54);
+  ctx.fillText(statusText, imgX + 53, imgY + 54);
   ctx.textBaseline = "top";
 
   // Card Content

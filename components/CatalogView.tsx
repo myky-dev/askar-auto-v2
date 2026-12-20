@@ -465,13 +465,6 @@ export function CatalogView() {
     }
   };
 
-  const statusDotColor: Record<CarStatus, string> = {
-    available: "bg-[#10B981]",
-    in_transit: "bg-[#F59E0B]",
-    reserved: "bg-[#2563EB]",
-    sold: "bg-[#6B7280]",
-  };
-
   return (
     <div className="max-w-[1360px] mx-auto px-3 sm:px-5 pt-2 sm:pt-3 pb-8">
       {/* Unified Top Row: Title + Count on left, Liquid Glass Status Bar on right (desktop) */}
@@ -513,11 +506,6 @@ export function CatalogView() {
                       layoutId="status-pill"
                       transition={PILL_SPRING}
                       className="absolute inset-0 -z-10 rounded-full liquid-glass-pill"
-                    />
-                  )}
-                  {st !== "all" && (
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDotColor[st]}`}
                     />
                   )}
                   <span>{t.statuses[st]}</span>

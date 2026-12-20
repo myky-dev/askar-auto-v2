@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Heart, Scale } from "lucide-react";
+import { ArrowRight, Heart, Lock, MapPin, Navigation, Scale } from "lucide-react";
 import { type Car } from "@/data/cars";
 import { getManagerById } from "@/data/managers";
 import { formatNumberSpaces, getPricePair } from "@/lib/currency";
@@ -84,33 +84,35 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
           />
         </Link>
 
-        {/* Top-left: Calm Liquid Glass Status Pill (static crisp dot) */}
+        {/* Top-left: Editorial Liquid Glass Status Pill (micro-glyph, zero colored dots) */}
         <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-6.5 px-2.5 rounded-full text-[11.5px] font-medium tracking-[-0.005em] whitespace-nowrap">
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                car.status === "available"
-                  ? "bg-[#10B981]"
-                  : car.status === "in_transit"
-                  ? "bg-[#F59E0B]"
-                  : car.status === "reserved"
-                  ? "bg-[#2563EB]"
-                  : "bg-[#6B7280]"
-              }`}
-            />
+          <div className="liquid-glass-badge inline-flex items-center gap-1.5 h-6.5 px-2.5 rounded-full text-[11px] font-semibold tracking-[-0.005em] whitespace-nowrap">
             {car.status === "available" && (
-              <span>
-                {t.statuses.available} · {locationLabel}
-              </span>
+              <>
+                <MapPin strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                <span>
+                  {t.statuses.available} · {locationLabel}
+                </span>
+              </>
             )}
             {car.status === "in_transit" && (
-              <span>
-                {t.statuses.in_transit}
-                {car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}
-              </span>
+              <>
+                <Navigation strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                <span>
+                  {t.statuses.in_transit}
+                  {car.transit ? ` · ${t.card.approxDays(car.transit.etaDays)}` : ""}
+                </span>
+              </>
             )}
-            {car.status === "reserved" && <span>{t.statuses.reserved}</span>}
-            {car.status === "sold" && <span>{t.statuses.sold}</span>}
+            {car.status === "reserved" && (
+              <>
+                <Lock strokeWidth={1.9} className="w-3 h-3 opacity-75 shrink-0" />
+                <span>{t.statuses.reserved}</span>
+              </>
+            )}
+            {car.status === "sold" && (
+              <span className="opacity-70">{t.statuses.sold}</span>
+            )}
           </div>
         </div>
 
@@ -172,23 +174,35 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
             · {originLabel}
           </p>
 
-          {/* Whisper-thin Transit Progress Bar */}
+          {/* Monochrome Precision Transit Telemetry */}
           {car.status === "in_transit" && car.transit && (
             <div className="mt-3">
-              <div className="flex items-center justify-between text-[11px] font-medium mb-1">
-                <span className="text-[#B45309] dark:text-[#FBBF24] font-mono-tabular">
+              <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                <span className="text-[var(--text-primary)] font-mono-tabular">
                   {t.card.inTransitToKg(car.transit.progress)}
                 </span>
                 <span className="text-[var(--text-tertiary)] truncate ml-2 font-mono-tabular">
                   {lang === "kg" ? car.transit.etaDateKg : car.transit.etaDateRu}
                 </span>
               </div>
-              <div className="h-[2.5px] w-full rounded-full bg-[#F59E0B]/18 overflow-hidden">
+              <div className="relative h-[2px] w-full rounded-full bg-[var(--border-hairline)] overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${car.transit.progress}%` }}
                   transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full rounded-full bg-[#F59E0B]"
+                  className="h-full rounded-full bg-[var(--accent-primary)]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-1/4 w-px bg-[var(--bg-card)]/90"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-1/2 w-px bg-[var(--bg-card)]/90"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-3/4 w-px bg-[var(--bg-card)]/90"
                 />
               </div>
             </div>
@@ -236,7 +250,7 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
                 rel="noopener noreferrer"
                 aria-label={`${t.card.whatsapp} ${title}`}
                 title={`${t.card.whatsapp} ${title}`}
-                className="w-8 h-8 rounded-full bg-[#25D366]/12 text-[#15803D] dark:text-[#4ADE80] hover:bg-[#25D366] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 rounded-full bg-[var(--bg-control)] text-[var(--text-primary)] hover:bg-[#25D366] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </motion.a>

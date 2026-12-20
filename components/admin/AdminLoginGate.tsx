@@ -121,7 +121,7 @@ export function AdminLoginGate({
 
         <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
           <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-tertiary)] mb-2">
-            Быстрый демо-вход
+            {t.admin.quickDemoLabel}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button

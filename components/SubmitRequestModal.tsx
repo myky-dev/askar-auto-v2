@@ -24,6 +24,7 @@ export function SubmitRequestModal() {
     closeRequestModal,
     addLead,
     managers,
+    lang,
     t,
   } = useApp();
 
@@ -189,7 +190,11 @@ export function SubmitRequestModal() {
 
   const successWaText = submitted
     ? encodeURIComponent(
-        submitted.type === "sell"
+        lang === "kg"
+          ? submitted.type === "sell"
+            ? `Саламатсызбы, Askar Auto! ${submitted.code} өтүнмөсү (сатуу): ${submitted.brand} ${submitted.model} ${submitted.year || ""}${submitted.priceUsd ? `, $${submitted.priceUsd}` : ""}. Менин атым ${submitted.name}.`
+            : `Саламатсызбы, Askar Auto! ${submitted.code} өтүнмөсү (тандоо): ${submitted.desiredCar}, бюджет ${submitted.budgetRange}. Менин атым ${submitted.name}.`
+          : submitted.type === "sell"
           ? `Здравствуйте, Askar Auto! Заявка ${submitted.code} (продажа): ${submitted.brand} ${submitted.model} ${submitted.year || ""}${submitted.priceUsd ? `, $${submitted.priceUsd}` : ""}. Меня зовут ${submitted.name}.`
           : `Здравствуйте, Askar Auto! Заявка ${submitted.code} (подбор): ${submitted.desiredCar}, бюджет ${submitted.budgetRange}. Меня зовут ${submitted.name}.`
       )
@@ -245,8 +250,8 @@ export function SubmitRequestModal() {
 
             {submitted ? (
               <div className="p-6 text-center space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[#10B981]/14 text-[#059669] dark:text-[#34D399] inline-flex items-center justify-center mx-auto">
-                  <CheckCircle2 strokeWidth={1.9} className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] inline-flex items-center justify-center mx-auto">
+                  <CheckCircle2 strokeWidth={1.8} className="w-6 h-6" />
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-[20px] text-[var(--text-primary)]">

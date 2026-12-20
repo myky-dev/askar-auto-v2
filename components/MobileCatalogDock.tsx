@@ -54,7 +54,7 @@ export function MobileCatalogDock() {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="fixed bottom-3.5 inset-x-3 z-40 md:hidden flex justify-center pointer-events-none"
+      className="fixed bottom-3.5 inset-x-3 z-40 md:hidden flex justify-center pointer-events-none print:hidden"
     >
       <div className="pointer-events-auto liquid-glass-scrolled rounded-full px-1.5 py-1.5 flex items-center gap-0.5 w-full max-w-[366px] justify-between">
         {items.map((item) => {
@@ -78,7 +78,7 @@ export function MobileCatalogDock() {
                   fill={item.id === "favorites" && item.active ? "currentColor" : "none"}
                 />
                 {item.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#2563EB] text-white text-[9px] font-mono-tabular font-bold flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[9px] font-mono-tabular font-bold flex items-center justify-center">
                     {item.badge}
                   </span>
                 )}

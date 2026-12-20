@@ -4,18 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Plus, Search, ShieldCheck, X } from "lucide-react";
-import { type CarStatus } from "@/data/cars";
 import { getPricePair } from "@/lib/currency";
 import { assetUrl } from "@/lib/assets";
 import { APPLE_SPRING } from "@/lib/motion";
 import { getCarHref, useApp } from "./AppProvider";
-
-const STATUS_DOT: Record<CarStatus, string> = {
-  available: "bg-[#10B981]",
-  in_transit: "bg-[#F59E0B]",
-  reserved: "bg-[#2563EB]",
-  sold: "bg-[#6B7280]",
-};
 
 type CommandSearchProps = {
   mode: "desktop" | "mobile";
@@ -296,9 +288,6 @@ export function CommandSearch({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[car.status]}`}
-                      />
                       <span className="font-display font-semibold text-[13.5px] text-[var(--text-primary)] truncate">
                         {car.brand} {car.model}
                       </span>
@@ -307,7 +296,7 @@ export function CommandSearch({
                       </span>
                     </div>
                     <div className="mt-0.5 text-[11.5px] text-[var(--text-secondary)] truncate font-mono-tabular">
-                      {car.lot} · {t.origins[car.origin]}
+                      {car.lot} · {t.origins[car.origin]} · {t.statuses[car.status]}
                     </div>
                   </div>
                   <div className="text-right shrink-0">

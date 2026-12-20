@@ -133,7 +133,7 @@ export function SettingsPanel({
               onClick={handleExportCarsCsv}
               className="h-9 px-3.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <FileSpreadsheet strokeWidth={1.6} className="w-3.5 h-3.5 text-[#10B981]" />
+              <FileSpreadsheet strokeWidth={1.6} className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               <span>{t.admin.exportCarsCsv}</span>
             </button>
             <button
@@ -141,7 +141,7 @@ export function SettingsPanel({
               onClick={handleExportLeadsCsv}
               className="h-9 px-3.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <FileSpreadsheet strokeWidth={1.6} className="w-3.5 h-3.5 text-[#2563EB]" />
+              <FileSpreadsheet strokeWidth={1.6} className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               <span>{t.admin.exportLeadsCsv}</span>
             </button>
             <button
@@ -227,28 +227,15 @@ export function SettingsPanel({
       {/* Production Security Checklist */}
       <div className="showroom-card rounded-[22px] p-5">
         <div className="flex items-center gap-2 mb-2.5">
-          <ShieldCheck strokeWidth={1.7} className="w-4 h-4 text-[#2563EB]" />
+          <ShieldCheck strokeWidth={1.65} className="w-4 h-4 text-[var(--text-primary)]" />
           <h3 className="font-display font-bold text-[15.5px] text-[var(--text-primary)]">
-            Готовность к продакшн-запуску (десятки тысяч посетителей)
+            {t.admin.prodTitle}
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
-          <div>
-            • Отдельный поддомен{" "}
-            <span className="font-mono-tabular text-[var(--text-primary)]">admin.askarauto.kg</span>{" "}
-            за Cloudflare Access / IP-листом
-          </div>
-          <div>
-            • SQL-схема с Row Level Security готова в{" "}
-            <span className="font-mono-tabular text-[var(--text-primary)]">supabase/schema.sql</span>
-          </div>
-          <div>
-            • Мгновенные уведомления о заявках{" "}
-            <span className="font-mono-tabular text-[var(--text-primary)]">#REQ</span> в Telegram-группу менеджеров
-          </div>
-          <div>• Cloudflare Turnstile + rate-limit на API против спам-ботов</div>
-          <div>• Фото в Cloudflare R2 / Supabase Storage с авто-очисткой EXIF</div>
-          <div>• Серверный аудит, 2FA (TOTP) и раздельные роли (Owner / Manager)</div>
+          {t.admin.prodItems.map((item) => (
+            <div key={item}>— {item}</div>
+          ))}
         </div>
       </div>
     </div>

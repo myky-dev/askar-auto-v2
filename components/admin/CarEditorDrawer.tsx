@@ -317,8 +317,8 @@ export function CarEditorDrawer({
             {/* Scrollable body */}
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
               {mode === "from_lead" && (
-                <div className="rounded-[14px] bg-[#F59E0B]/10 border border-[#F59E0B]/25 px-3.5 py-2.5 text-[12px] text-[#92400E] dark:text-[#FCD34D] leading-snug">
-                  Проверьте двигатель, привод, пробег и замените демо-фото на реальные снимки автомобиля перед публикацией.
+                <div className="rounded-[14px] bg-[var(--bg-control)] border border-[var(--border-card-hover)] px-3.5 py-2.5 text-[12px] text-[var(--text-primary)] leading-snug">
+                  {t.admin.leadVerifyBanner}
                 </div>
               )}
               {/* Primary info */}
@@ -490,7 +490,7 @@ export function CarEditorDrawer({
                     <input
                       value={etaDays}
                       onChange={(e) => setEtaDays(e.target.value)}
-                      placeholder="Дней (10)"
+                      placeholder={t.admin.transitDaysPlaceholder}
                       className="h-9 px-3 rounded-[10px] bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono-tabular text-[12.5px] outline-none"
                     />
                     <input
@@ -502,7 +502,7 @@ export function CarEditorDrawer({
                     <input
                       value={currentPoint}
                       onChange={(e) => setCurrentPoint(e.target.value)}
-                      placeholder="Текущая точка"
+                      placeholder={t.admin.transitPointPlaceholder}
                       className="col-span-2 h-9 px-3 rounded-[10px] bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[12.5px] outline-none"
                     />
                   </div>
@@ -600,7 +600,7 @@ export function CarEditorDrawer({
               <div className="pt-4 border-t border-[var(--border-hairline)] space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-                    Фотографии ({images.length})
+                    {t.admin.photosCount(images.length)}
                   </span>
                   <button
                     type="button"
@@ -642,7 +642,7 @@ export function CarEditorDrawer({
                                 ...prev.filter((_, i) => i !== idx),
                               ])
                             }
-                            title="Сделать обложкой"
+                            title={t.admin.makeCover}
                             className="w-5 h-5 rounded-full bg-black/65 text-white inline-flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer"
                           >
                             <Star strokeWidth={1.8} className="w-3 h-3" />

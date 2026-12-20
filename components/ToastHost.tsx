@@ -25,11 +25,11 @@ export function ToastHost() {
             className="liquid-glass-scrolled rounded-full px-4 py-2.5 flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"
           >
             {toast.tone === "success" ? (
-              <span className="w-5 h-5 rounded-full bg-[#10B981]/15 text-[#10B981] flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] flex items-center justify-center shrink-0">
                 <Check strokeWidth={2.4} className="w-3 h-3" />
               </span>
             ) : toast.tone === "warning" ? (
-              <AlertCircle strokeWidth={2} className="w-4 h-4 text-[#F59E0B] shrink-0" />
+              <AlertCircle strokeWidth={1.9} className="w-4 h-4 text-[var(--text-primary)] shrink-0" />
             ) : null}
             <span className="whitespace-nowrap">{toast.message}</span>
           </motion.div>

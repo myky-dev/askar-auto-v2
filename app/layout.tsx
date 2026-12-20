@@ -94,6 +94,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased selection:bg-black/10 dark:selection:bg-white/15">
+        <div aria-hidden="true" className="studio-backdrop">
+          <div className="studio-cyclorama" />
+          <div className="studio-grid" />
+          <div className="studio-grain" />
+        </div>
         <AppProvider>
           <div className="min-h-dvh flex flex-col">
             <FloatingHeader />

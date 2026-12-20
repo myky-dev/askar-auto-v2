@@ -24,6 +24,14 @@ export function CarImageScrubber({
 
   const count = images.length;
   const safeIndex = Math.min(index, Math.max(0, count - 1));
+  const currentSrc = images[safeIndex];
+  const isLocalFront =
+    typeof currentSrc === "string" &&
+    /^\/images\/cars\/[^/]+\/front\.webp$/.test(currentSrc);
+  const resolvedSrc = assetUrl(currentSrc);
+  const resolvedCardThumb = isLocalFront
+    ? assetUrl(currentSrc.replace(/\/front\.webp$/, "/card.webp"))
+    : null;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (count <= 1 || !containerRef.current) return;
@@ -73,10 +81,14 @@ export function CarImageScrubber({
     >
       <AnimatePresence mode="sync" initial={false}>
         <motion.img
-          key={images[safeIndex]}
-          src={assetUrl(images[safeIndex])}
+          key={currentSrc}
+          src={resolvedCardThumb ?? resolvedSrc}
+          width={resolvedCardThumb ? 760 : 1280}
+          height={resolvedCardThumb ? 475 : 800}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
           draggable={false}
           initial={{ opacity: 0.45 }}
           animate={{ opacity: 1 }}

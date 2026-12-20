@@ -69,7 +69,7 @@ export function FloatingHeader() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 print:hidden ${
           scrolled ? "pt-2 pb-1.5" : "pt-2.5 pb-1.5 sm:pt-3.5"
         }`}
       >
@@ -199,7 +199,9 @@ export function FloatingHeader() {
                   fill={favorites.length > 0 && favoritesOnly ? "currentColor" : "none"}
                 />
                 {favorites.length > 0 && !favoritesOnly && (
-                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[9px] font-mono-tabular font-bold flex items-center justify-center leading-none">
+                    {favorites.length}
+                  </span>
                 )}
               </motion.button>
 
