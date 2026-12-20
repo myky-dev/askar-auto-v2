@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Plus, Search, ShieldCheck, X } from "lucide-react";
 import { type CarStatus } from "@/data/cars";
 import { getPricePair } from "@/lib/currency";
 import { assetUrl } from "@/lib/assets";
 import { APPLE_SPRING } from "@/lib/motion";
-import { useApp } from "./AppProvider";
+import { getCarHref, useApp } from "./AppProvider";
 
 const STATUS_DOT: Record<CarStatus, string> = {
   available: "bg-[#10B981]",
@@ -31,11 +31,13 @@ export function CommandSearch({
   const {
     cars,
     currency,
+    exchangeRate,
     lang,
     t,
     searchQuery,
     setSearchQuery,
     openVerifyModal,
+    openRequestModal,
   } = useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -172,7 +174,7 @@ export function CommandSearch({
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (activeIndex >= 0 && topMatches[activeIndex]) {
-        navigateTo(`/car/${topMatches[activeIndex].id}`);
+        navigateTo(getCarHref(topMatches[activeIndex].id));
       } else {
         applyCatalogSearch();
       }
@@ -202,7 +204,21 @@ export function CommandSearch({
               </button>
             ))}
           </div>
-          <div className="mt-1 pt-2 border-t border-[var(--border-hairline)] px-1">
+          <div className="mt-1 pt-2 border-t border-[var(--border-hairline)] px-1 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                closeAll();
+                openRequestModal("sell");
+              }}
+              className="w-full flex items-center justify-between px-2.5 py-2 rounded-[12px] text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-control-hover)] transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Plus strokeWidth={1.8} className="w-4 h-4 text-[var(--text-primary)]" />
+                {t.catalogCta.sellBtn}
+              </span>
+              <ArrowRight strokeWidth={1.6} className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -226,13 +242,13 @@ export function CommandSearch({
           </div>
           <div className="space-y-0.5">
             {topMatches.map((car, idx) => {
-              const price = getPricePair(car.priceUsd, currency, lang);
+              const price = getPricePair(car.priceUsd, currency, lang, exchangeRate);
               const selected = activeIndex === idx;
               return (
                 <button
                   key={car.id}
                   type="button"
-                  onClick={() => navigateTo(`/car/${car.id}`)}
+                  onClick={() => navigateTo(getCarHref(car.id))}
                   className={`w-full flex items-center gap-3 p-2 rounded-[14px] text-left transition-colors cursor-pointer ${
                     selected
                       ? "bg-[var(--bg-control-hover)]"

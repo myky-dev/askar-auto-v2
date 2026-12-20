@@ -6,7 +6,16 @@ import { useApp } from "./AppProvider";
 import { VerifiedBadge } from "./BrandIcons";
 
 export function Footer() {
-  const { t } = useApp();
+  const { t, managers } = useApp();
+
+  const bishkek = managers.find((m) => m.branch === "bishkek");
+  const osh = managers.find((m) => m.branch === "osh");
+  const lines = [
+    bishkek ? `${t.locations.bishkek}: ${bishkek.phone}` : null,
+    osh ? `${t.locations.osh}: ${osh.phone}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <footer className="mt-14 border-t border-[var(--border-hairline)] pb-24 md:pb-8">
@@ -16,8 +25,12 @@ export function Footer() {
             {t.footer.rights}
             <VerifiedBadge className="w-3.5 h-3.5" />
           </span>
-          <span className="hidden sm:inline opacity-40">•</span>
-          <span className="font-mono-tabular text-[12px]">{t.footer.officialLines}</span>
+          {lines && (
+            <>
+              <span className="hidden sm:inline opacity-40">•</span>
+              <span className="font-mono-tabular text-[12px]">{lines}</span>
+            </>
+          )}
         </div>
         <Link
           href="/admin"

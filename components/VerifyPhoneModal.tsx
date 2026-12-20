@@ -8,7 +8,6 @@ import { VerifiedBadge, WhatsAppIcon } from "./BrandIcons";
 import {
   DEMO_FAKE_PHONE,
   DEMO_OFFICIAL_PHONE,
-  OFFICIAL_MANAGERS,
   verifyOfficialPhone,
   type Manager,
 } from "@/data/managers";
@@ -16,16 +15,26 @@ import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
 import { assetUrl } from "@/lib/assets";
 
 export function VerifyPhoneModal() {
-  const { isVerifyModalOpen, closeVerifyModal, verifyPrefill, lang, t, showToast } = useApp();
+  const {
+    isVerifyModalOpen,
+    closeVerifyModal,
+    verifyPrefill,
+    managers,
+    lang,
+    t,
+    showToast,
+  } = useApp();
   const [phone, setPhone] = useState("");
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<Manager | null>(null);
+
+  const demoOfficial = managers[0]?.phone ?? DEMO_OFFICIAL_PHONE;
 
   useEffect(() => {
     if (isVerifyModalOpen) {
       if (verifyPrefill) {
         setPhone(verifyPrefill);
-        setResult(verifyOfficialPhone(verifyPrefill));
+        setResult(verifyOfficialPhone(verifyPrefill, managers));
         setChecked(true);
       } else {
         setPhone("");
@@ -33,7 +42,7 @@ export function VerifyPhoneModal() {
         setChecked(false);
       }
     }
-  }, [isVerifyModalOpen, verifyPrefill]);
+  }, [isVerifyModalOpen, verifyPrefill, managers]);
 
   useEffect(() => {
     if (!isVerifyModalOpen) return;
@@ -56,7 +65,7 @@ export function VerifyPhoneModal() {
       setResult(null);
       return;
     }
-    setResult(verifyOfficialPhone(raw));
+    setResult(verifyOfficialPhone(raw, managers));
     setChecked(true);
   };
 
@@ -165,7 +174,7 @@ export function VerifyPhoneModal() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => runCheck(DEMO_OFFICIAL_PHONE)}
+                onClick={() => runCheck(demoOfficial)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[12px] font-medium cursor-pointer transition-colors"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
@@ -197,7 +206,7 @@ export function VerifyPhoneModal() {
                       {t.verifyModal.idleHint}
                     </p>
                     <div className="mt-2.5 space-y-1.5">
-                      {OFFICIAL_MANAGERS.map((m) => (
+                      {managers.map((m) => (
                         <button
                           key={m.id}
                           type="button"
@@ -314,7 +323,7 @@ export function VerifyPhoneModal() {
                         {t.verifyModal.officialListTitle}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        {OFFICIAL_MANAGERS.map((m) => (
+                        {managers.map((m) => (
                           <button
                             key={m.id}
                             type="button"

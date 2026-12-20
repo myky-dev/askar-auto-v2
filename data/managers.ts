@@ -1,5 +1,5 @@
 export type Manager = {
-  id: "askar" | "timur" | "nurlan";
+  id: string;
   name: string;
   nameKg: string;
   role: string;
@@ -50,6 +50,12 @@ export const OFFICIAL_MANAGERS: Manager[] = [
   },
 ];
 
+export const MANAGER_AVATAR_PRESETS = [
+  "/images/managers/askar.webp",
+  "/images/managers/timur.webp",
+  "/images/managers/nurlan.webp",
+] as const;
+
 export const DEMO_OFFICIAL_PHONE = "+996 555 880 011";
 export const DEMO_FAKE_PHONE = "+996 500 123 456";
 
@@ -61,12 +67,25 @@ export function normalizePhoneDigits(input: string): string {
   return digits;
 }
 
-export function verifyOfficialPhone(input: string): Manager | null {
-  const normalized = normalizePhoneDigits(input);
-  if (normalized.length < 9) return null;
-  return OFFICIAL_MANAGERS.find((m) => m.digits === normalized) ?? null;
+export function normalizeWhatsapp(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 9) return `996${digits}`;
+  if (digits.length === 10 && digits.startsWith("0")) return `996${digits.slice(1)}`;
+  return digits;
 }
 
-export function getManagerById(id: Manager["id"]): Manager {
-  return OFFICIAL_MANAGERS.find((m) => m.id === id) ?? OFFICIAL_MANAGERS[0];
+export function verifyOfficialPhone(
+  input: string,
+  list: Manager[] = OFFICIAL_MANAGERS
+): Manager | null {
+  const normalized = normalizePhoneDigits(input);
+  if (normalized.length < 9) return null;
+  return list.find((m) => m.digits === normalized) ?? null;
+}
+
+export function getManagerById(
+  id: string,
+  list: Manager[] = OFFICIAL_MANAGERS
+): Manager {
+  return list.find((m) => m.id === id) ?? list[0] ?? OFFICIAL_MANAGERS[0];
 }

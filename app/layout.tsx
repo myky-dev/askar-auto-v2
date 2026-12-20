@@ -4,6 +4,8 @@ import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
 import { FloatingHeader } from "@/components/FloatingHeader";
 import { VerifyPhoneModal } from "@/components/VerifyPhoneModal";
+import { SubmitRequestModal } from "@/components/SubmitRequestModal";
+import { CompareModal } from "@/components/CompareModal";
 import { ToastHost } from "@/components/ToastHost";
 import { Footer } from "@/components/Footer";
 
@@ -78,6 +80,8 @@ export default function RootLayout({
             <Footer />
           </div>
           <VerifyPhoneModal />
+          <SubmitRequestModal />
+          <CompareModal />
           <ToastHost />
         </AppProvider>
       </body>

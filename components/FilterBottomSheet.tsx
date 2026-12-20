@@ -178,74 +178,140 @@ export function FilterBottomSheet({
                 </div>
               </div>
 
-              {/* Brand + Sort */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">
-                    {t.filters.brand}
-                  </label>
-                  <select
-                    value={brand}
-                    onChange={(e) => setBrand(e.target.value)}
-                    className="select-clean w-full h-11 px-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] text-[var(--text-primary)] outline-none"
-                  >
-                    <option value="all">{t.filters.allBrands}</option>
-                    {brands.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
+              {/* Brand */}
+              <div>
+                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
+                  {t.filters.brand}
                 </div>
-                <div>
-                  <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">
-                    {t.filters.sort}
-                  </label>
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as SortOption)}
-                    className="w-full h-11 px-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] text-[var(--text-primary)] outline-none"
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBrand("all")}
+                    className={`h-9 px-3.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                      brand === "all"
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                        : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                    }`}
                   >
-                    <option value="newest">{t.filters.sortNewest}</option>
-                    <option value="price_asc">{t.filters.sortPriceAsc}</option>
-                    <option value="price_desc">{t.filters.sortPriceDesc}</option>
-                    <option value="year_desc">{t.filters.sortYearDesc}</option>
-                  </select>
+                    {t.filters.allBrands}
+                  </button>
+                  {brands.map((b) => {
+                    const active = brand === b;
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => setBrand(b)}
+                        className={`h-9 px-3.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {b}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Budget + Year */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">
-                    {t.filters.budget}
-                  </label>
-                  <select
-                    value={maxBudget}
-                    onChange={(e) => setMaxBudget(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] font-mono-tabular text-[var(--text-primary)] outline-none"
-                  >
-                    <option value="all">{t.filters.anyBudget}</option>
-                    <option value="25000">{t.filters.upTo("$25 000")}</option>
-                    <option value="35000">{t.filters.upTo("$35 000")}</option>
-                    <option value="45000">{t.filters.upTo("$45 000")}</option>
-                    <option value="65000">{t.filters.upTo("$65 000")}</option>
-                  </select>
+              {/* Sort */}
+              <div>
+                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
+                  {t.filters.sort}
                 </div>
-                <div>
-                  <label className="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">
-                    {t.filters.year}
-                  </label>
-                  <select
-                    value={minYear}
-                    onChange={(e) => setMinYear(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13.5px] font-mono-tabular text-[var(--text-primary)] outline-none"
-                  >
-                    <option value="all">{t.filters.anyYear}</option>
-                    <option value="2022">{t.filters.fromYear(2022)}</option>
-                    <option value="2023">{t.filters.fromYear(2023)}</option>
-                    <option value="2024">{t.filters.fromYear(2024)}</option>
-                  </select>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { value: "newest", label: t.filters.sortNewest },
+                      { value: "price_asc", label: t.filters.sortPriceAsc },
+                      { value: "price_desc", label: t.filters.sortPriceDesc },
+                      { value: "year_desc", label: t.filters.sortYearDesc },
+                    ] as const
+                  ).map((opt) => {
+                    const active = sort === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setSort(opt.value)}
+                        className={`h-9 px-3.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Budget */}
+              <div>
+                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
+                  {t.filters.budget}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { value: "all", label: t.filters.anyBudget },
+                      { value: "25000", label: t.filters.upTo("$25 000") },
+                      { value: "35000", label: t.filters.upTo("$35 000") },
+                      { value: "45000", label: t.filters.upTo("$45 000") },
+                      { value: "65000", label: t.filters.upTo("$65 000") },
+                    ] as const
+                  ).map((opt) => {
+                    const active = maxBudget === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setMaxBudget(opt.value)}
+                        className={`h-9 px-3.5 rounded-full text-[12.5px] font-mono-tabular font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Year */}
+              <div>
+                <div className="text-[12px] font-semibold text-[var(--text-secondary)] mb-2">
+                  {t.filters.year}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { value: "all", label: t.filters.anyYear },
+                      { value: "2022", label: t.filters.fromYear(2022) },
+                      { value: "2023", label: t.filters.fromYear(2023) },
+                      { value: "2024", label: t.filters.fromYear(2024) },
+                    ] as const
+                  ).map((opt) => {
+                    const active = minYear === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setMinYear(opt.value)}
+                        className={`h-9 px-3.5 rounded-full text-[12.5px] font-mono-tabular font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                            : "bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

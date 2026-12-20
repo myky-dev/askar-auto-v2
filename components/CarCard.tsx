@@ -3,12 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Heart } from "lucide-react";
+import { ArrowRight, Heart, Scale } from "lucide-react";
 import { type Car } from "@/data/cars";
 import { getManagerById } from "@/data/managers";
 import { formatNumberSpaces, getPricePair } from "@/lib/currency";
 import { GRID_SPRING, TAP_SCALE } from "@/lib/motion";
-import { useApp } from "./AppProvider";
+import { getCarHref, useApp } from "./AppProvider";
 import { WhatsAppIcon } from "./BrandIcons";
 import { CarImageScrubber } from "./CarImageScrubber";
 
@@ -19,11 +19,23 @@ type CarCardProps = {
 };
 
 export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
-  const { lang, currency, t, favorites, toggleFavorite } = useApp();
+  const {
+    lang,
+    currency,
+    t,
+    managers,
+    exchangeRate,
+    favorites,
+    toggleFavorite,
+    compareIds,
+    toggleCompare,
+  } = useApp();
   const isFav = favorites.includes(car.id);
-  const manager = getManagerById(car.managerId);
+  const isCompared = compareIds.includes(car.id);
+  const manager = getManagerById(car.managerId, managers);
   const title = `${car.brand} ${car.model}`;
-  const price = getPricePair(car.priceUsd, currency, lang);
+  const price = getPricePair(car.priceUsd, currency, lang, exchangeRate);
+  const carHref = getCarHref(car.id);
 
   const engine = lang === "kg" ? car.engineKg : car.engineRu;
   const transmission = lang === "kg" ? car.transmissionKg : car.transmissionRu;
@@ -60,7 +72,7 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
       {/* Concentric inner media container (26 - 6 = 20px) */}
       <div className="relative aspect-[16/10] w-full rounded-[20px] overflow-hidden">
         <Link
-          href={`/car/${car.id}`}
+          href={carHref}
           aria-label={`${title}, ${car.year}`}
           className="block w-full h-full cursor-pointer"
         >
@@ -127,7 +139,7 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
 
       {/* Card Body */}
       <div className="px-3.5 pt-3.5 pb-2.5 flex flex-col flex-1">
-        <Link href={`/car/${car.id}`} className="flex flex-col flex-1">
+        <Link href={carHref} className="flex flex-col flex-1">
           {/* Title + subtle right-aligned lot number */}
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="font-display font-bold text-[16.5px] leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] truncate group-hover:opacity-80 transition-opacity">
@@ -189,10 +201,10 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
             <span className="text-[12px] text-[var(--text-tertiary)] truncate">
               {footerMeta}
             </span>
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <Link
-                href={`/car/${car.id}`}
-                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--text-primary)]/80 group-hover:text-[var(--text-primary)] transition-colors"
+                href={carHref}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--text-primary)]/80 group-hover:text-[var(--text-primary)] transition-colors mr-0.5"
               >
                 <span>{t.card.details}</span>
                 <ArrowRight
@@ -200,6 +212,23 @@ export function CarCard({ car, index = 0, priority = false }: CarCardProps) {
                   className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                 />
               </Link>
+              <motion.button
+                type="button"
+                whileTap={TAP_SCALE}
+                onClick={(e) => {
+                  e.preventDefault();
+                  toggleCompare(car.id);
+                }}
+                aria-label={t.compare.add}
+                title={t.compare.add}
+                className={`w-8 h-8 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  isCompared
+                    ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+                    : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)]"
+                }`}
+              >
+                <Scale strokeWidth={1.65} className="w-3.5 h-3.5" />
+              </motion.button>
               <motion.a
                 whileTap={TAP_SCALE}
                 href={waHref}

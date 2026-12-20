@@ -173,6 +173,7 @@ export function CatalogView() {
     setFavoritesOnly,
     searchQuery,
     setSearchQuery,
+    openRequestModal,
     showToast,
   } = useApp();
   const searchParams = useSearchParams();
@@ -873,16 +874,56 @@ export function CatalogView() {
           <p className="mt-1.5 text-[13.5px] text-[var(--text-secondary)]">
             {t.filters.emptyDesc}
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <motion.button
+              type="button"
+              whileTap={TAP_SCALE}
+              onClick={resetAllFilters}
+              className="h-10 px-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[13px] font-semibold cursor-pointer"
+            >
+              {t.filters.showAll}
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={TAP_SCALE}
+              onClick={() => openRequestModal("buy")}
+              className="h-10 px-5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-[13px] font-semibold cursor-pointer transition-colors"
+            >
+              {t.filters.emptyRequestCta}
+            </motion.button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Calm Monochrome Sell / Buy Conversion Strip */}
+      <section className="mt-10 sm:mt-12 showroom-card rounded-[26px] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-display font-bold text-[18px] sm:text-[19px] tracking-[-0.025em] text-[var(--text-primary)]">
+            {t.catalogCta.sellTitle}
+          </h2>
+          <p className="mt-1 text-[13.5px] text-[var(--text-secondary)] max-w-[540px] leading-snug">
+            {t.catalogCta.sellDesc}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <motion.button
             type="button"
             whileTap={TAP_SCALE}
-            onClick={resetAllFilters}
-            className="mt-5 h-10 px-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[13px] font-semibold cursor-pointer"
+            onClick={() => openRequestModal("sell")}
+            className="h-10 px-5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[13px] font-semibold whitespace-nowrap cursor-pointer hover:opacity-90 transition-opacity"
           >
-            {t.filters.showAll}
+            {t.catalogCta.sellBtn}
           </motion.button>
-        </motion.div>
-      )}
+          <motion.button
+            type="button"
+            whileTap={TAP_SCALE}
+            onClick={() => openRequestModal("buy")}
+            className="h-10 px-5 rounded-full bg-[var(--bg-control)] hover:bg-[var(--bg-control-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
+          >
+            {t.catalogCta.buyBtn}
+          </motion.button>
+        </div>
+      </section>
 
       {/* Mobile Filter Bottom Sheet */}
       <FilterBottomSheet

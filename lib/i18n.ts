@@ -3,6 +3,7 @@ import { type Lang } from "./currency";
 export type Dictionary = {
   brandName: string;
   brandSub: string;
+  submitRequest: string;
   searchPlaceholder: string;
   searchShort: string;
   searchHint: string;
@@ -81,8 +82,69 @@ export type Dictionary = {
     linkCopied: string;
     emptyTitle: string;
     emptyDesc: string;
+    emptyRequestCta: string;
     showAll: string;
     favoritesOnly: string;
+  };
+  catalogCta: {
+    sellTitle: string;
+    sellDesc: string;
+    sellBtn: string;
+    buyBtn: string;
+  };
+  compare: {
+    add: string;
+    added: string;
+    removed: string;
+    limit: string;
+    barLabel: (n: number) => string;
+    openBtn: string;
+    clearBtn: string;
+    modalTitle: string;
+    bestPrice: string;
+    lowestMileage: string;
+    openCar: string;
+  };
+  request: {
+    title: string;
+    subtitle: string;
+    tabSell: string;
+    tabBuy: string;
+    brandLabel: string;
+    brandPlaceholder: string;
+    modelLabel: string;
+    modelPlaceholder: string;
+    yearLabel: string;
+    priceLabel: string;
+    mileageLabel: string;
+    desiredLabel: string;
+    desiredPlaceholder: string;
+    originLabel: string;
+    originAny: string;
+    originLocal: string;
+    budgetLabel: string;
+    cityLabel: string;
+    cityOther: string;
+    photosLabel: string;
+    photosHint: string;
+    commentLabel: string;
+    commentPlaceholderSell: string;
+    commentPlaceholderBuy: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    phoneLabel: string;
+    contactMethodLabel: string;
+    contactCall: string;
+    contactWhatsapp: string;
+    submitSell: string;
+    submitBuy: string;
+    invalidPhone: string;
+    requiredError: string;
+    cooldownError: (sec: number) => string;
+    successTitle: (code: string) => string;
+    successDesc: string;
+    successWhatsapp: string;
+    successDone: string;
   };
   card: {
     details: string;
@@ -129,10 +191,13 @@ export type Dictionary = {
     copyVin: string;
     vinCopied: string;
     expertNoteTitle: string;
+    inspectionTitle: string;
+    inspectionItems: [string, string, string, string];
     managerTitle: string;
     verifiedManager: string;
     writeWhatsapp: string;
     call: string;
+    requestCallback: string;
     verifyThisNumber: string;
     similarTitle: string;
     photoCount: (current: number, total: number) => string;
@@ -154,28 +219,86 @@ export type Dictionary = {
   };
   dock: {
     catalog: string;
+    request: string;
     favorites: string;
     verify: string;
   };
   footer: {
     rights: string;
-    officialLines: string;
     adminLink: string;
   };
   admin: {
     title: string;
     subtitle: string;
+    loginTitle: string;
+    loginSubtitle: string;
+    loginUser: string;
+    loginPass: string;
+    loginBtn: string;
+    loginError: string;
+    demoOwner: string;
+    demoOsh: string;
+    logout: string;
+    roleOwner: string;
+    roleManager: string;
+    tabs: {
+      inventory: string;
+      leads: string;
+      managers: string;
+      settings: string;
+    };
     backToCatalog: string;
     searchPlaceholder: string;
     addCar: string;
+    editCar: string;
+    duplicateCar: string;
+    deleteCar: string;
+    confirmDelete: string;
+    activeValue: string;
     resetDemo: string;
+    resetConfirm: string;
     resetDone: string;
     statusUpdated: string;
     priceUpdated: string;
     carAdded: string;
+    carUpdated: string;
+    carDeleted: string;
+    carDuplicated: string;
     save: string;
     cancel: string;
     modalTitle: string;
+    editorEditTitle: string;
+    editorLeadTitle: string;
+    leadStatuses: {
+      all: string;
+      new: string;
+      in_progress: string;
+      published: string;
+      closed: string;
+    };
+    leadTypes: {
+      all: string;
+      sell: string;
+      buy: string;
+    };
+    publishToCatalog: string;
+    leadsEmpty: string;
+    managersTitle: string;
+    addManager: string;
+    saveManager: string;
+    managerSaved: string;
+    managerDeleted: string;
+    settingsRateTitle: string;
+    settingsRateDesc: string;
+    saveRate: string;
+    rateSaved: string;
+    backupTitle: string;
+    backupDesc: string;
+    exportJson: string;
+    importJson: string;
+    importOk: string;
+    importFail: string;
+    auditTitle: string;
     fields: {
       brand: string;
       model: string;
@@ -185,9 +308,17 @@ export type Dictionary = {
       location: string;
       status: string;
       engine: string;
+      transmission: string;
+      drive: string;
       mileage: string;
+      color: string;
+      vin: string;
+      manager: string;
       customsCleared: string;
       photoPreset: string;
+      uploadPhotos: string;
+      noteRu: string;
+      noteKg: string;
     };
   };
   whatsappMessage: (lot: string, title: string, year: number, price: string) => string;
@@ -197,6 +328,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
   ru: {
     brandName: "Askar Auto",
     brandSub: "Бишкек • Ош",
+    submitRequest: "Подать заявку",
     searchPlaceholder: "Поиск авто, города или #AA-1042",
     searchShort: "Поиск авто",
     searchHint: "⌘K",
@@ -274,9 +406,70 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       shareCollection: "Поделиться подборкой",
       linkCopied: "Ссылка скопирована",
       emptyTitle: "По вашему запросу авто не найдены",
-      emptyDesc: "Попробуйте ослабить фильтры или очистить поиск.",
+      emptyDesc: "Ослабьте фильтры или оставьте заявку — найдём нужную модель.",
+      emptyRequestCta: "Подобрать под заказ",
       showAll: "Показать все авто",
       favoritesOnly: "Избранное",
+    },
+    catalogCta: {
+      sellTitle: "Хотите продать или подобрать авто?",
+      sellDesc: "Оставьте контакты за 30 секунд — менеджер уточнит детали, проверит историю и разместит объявление или найдёт машину.",
+      sellBtn: "Продать авто",
+      buyBtn: "Подобрать под заказ",
+    },
+    compare: {
+      add: "Сравнить",
+      added: "Добавлено к сравнению",
+      removed: "Убрано из сравнения",
+      limit: "Максимум 3 авто для сравнения",
+      barLabel: (n) => `Сравнение · ${n}`,
+      openBtn: "Сравнить",
+      clearBtn: "Очистить",
+      modalTitle: "Сравнение автомобилей",
+      bestPrice: "Лучшая цена",
+      lowestMileage: "Меньше пробег",
+      openCar: "Открыть",
+    },
+    request: {
+      title: "Заявка в Askar Auto",
+      subtitle: "Менеджер свяжется с вами, уточнит детали и возьмёт оформление на себя.",
+      tabSell: "Продать авто",
+      tabBuy: "Подобрать авто",
+      brandLabel: "Марка",
+      brandPlaceholder: "Toyota",
+      modelLabel: "Модель",
+      modelPlaceholder: "Camry 75",
+      yearLabel: "Год",
+      priceLabel: "Цена ($)",
+      mileageLabel: "Пробег, км",
+      desiredLabel: "Какой автомобиль ищете",
+      desiredPlaceholder: "Например: Camry 80 Hybrid или Palisade 2023",
+      originLabel: "Откуда рассматриваете",
+      originAny: "Не важно",
+      originLocal: "В наличии в КР",
+      budgetLabel: "Бюджет",
+      cityLabel: "Город",
+      cityOther: "Другой",
+      photosLabel: "Фото авто (необязательно, до 3)",
+      photosHint: "Можно прикрепить позже в WhatsApp",
+      commentLabel: "Короткий комментарий",
+      commentPlaceholderSell: "Комплектация, окрасы, срочность...",
+      commentPlaceholderBuy: "Цвет, салон, желаемый год...",
+      nameLabel: "Ваше имя",
+      namePlaceholder: "Как к вам обращаться",
+      phoneLabel: "Телефон / WhatsApp",
+      contactMethodLabel: "Удобнее связаться",
+      contactCall: "Позвонить",
+      contactWhatsapp: "WhatsApp",
+      submitSell: "Отправить на публикацию",
+      submitBuy: "Оставить заявку на подбор",
+      invalidPhone: "Введите корректный номер телефона",
+      requiredError: "Заполните обязательные поля",
+      cooldownError: (sec) => `Подождите ${sec} сек. перед повторной отправкой`,
+      successTitle: (code) => `Заявка ${code} принята`,
+      successDesc: "Менеджер Askar Auto свяжется с вами в течение 15 минут, уточнит детали и согласует дальнейшие шаги.",
+      successWhatsapp: "Написать в WhatsApp сейчас",
+      successDone: "Готово",
     },
     card: {
       details: "Подробнее",
@@ -323,10 +516,18 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       copyVin: "Копировать",
       vinCopied: "VIN скопирован",
       expertNoteTitle: "Комментарий эксперта Askar Auto",
+      inspectionTitle: "Протокол проверки",
+      inspectionItems: [
+        "Юридическая чистота",
+        "Проверка по Carfax / Encar",
+        "Осмотр кузова и ЛКП",
+        "Диагностика узлов и АКПП",
+      ],
       managerTitle: "Официальный менеджер",
       verifiedManager: "Подтверждённый представитель",
       writeWhatsapp: "Написать в WhatsApp",
       call: "Позвонить",
+      requestCallback: "Заказать звонок / видеообзор",
       verifyThisNumber: "Проверить номер в базе",
       similarTitle: "Похожие авто в наличии",
       photoCount: (c, t) => `${c} / ${t}`,
@@ -350,28 +551,86 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
     },
     dock: {
       catalog: "Каталог",
+      request: "Заявка",
       favorites: "Избранное",
-      verify: "Проверка №",
+      verify: "Проверка",
     },
     footer: {
       rights: "Askar Auto · Официальный каталог",
-      officialLines: "Бишкек: +996 555 880 011 · Ош: +996 770 880 033",
-      adminLink: "Панель менеджера",
+      adminLink: "Панель управления",
     },
     admin: {
-      title: "Панель менеджера",
-      subtitle: "Демо-режим: изменения мгновенно отображаются в каталоге.",
-      backToCatalog: "В каталог",
-      searchPlaceholder: "Найти по модели или #AA-1042",
+      title: "Панель управления",
+      subtitle: "Демо-режим: все изменения сохраняются в браузере и сразу видны в каталоге.",
+      loginTitle: "Вход для сотрудников",
+      loginSubtitle: "Доступ к автопарку, заявкам клиентов, реестру номеров и настройкам.",
+      loginUser: "Логин",
+      loginPass: "Пароль",
+      loginBtn: "Войти",
+      loginError: "Неверный логин или пароль",
+      demoOwner: "Демо: Владелец",
+      demoOsh: "Демо: Филиал Ош",
+      logout: "Выйти",
+      roleOwner: "Владелец",
+      roleManager: "Менеджер",
+      tabs: {
+        inventory: "Автопарк",
+        leads: "Заявки",
+        managers: "Менеджеры",
+        settings: "Настройки",
+      },
+      backToCatalog: "Каталог",
+      searchPlaceholder: "Поиск по модели, VIN или #AA-1042",
       addCar: "Добавить авто",
-      resetDemo: "Сбросить",
+      editCar: "Редактировать",
+      duplicateCar: "Дублировать",
+      deleteCar: "Удалить",
+      confirmDelete: "Точно удалить?",
+      activeValue: "Сумма в наличии и пути",
+      resetDemo: "Сбросить демо-данные",
+      resetConfirm: "Подтвердить сброс",
       resetDone: "Демо-данные восстановлены",
       statusUpdated: "Статус обновлён",
       priceUpdated: "Цена обновлена",
-      carAdded: "Новый лот добавлен",
+      carAdded: "Лот опубликован в каталоге",
+      carUpdated: "Изменения сохранены",
+      carDeleted: "Лот удалён",
+      carDuplicated: "Копия лота создана",
       save: "Сохранить",
       cancel: "Отмена",
       modalTitle: "Новое авто в каталог",
+      editorEditTitle: "Редактировать лот",
+      editorLeadTitle: "Публикация из заявки",
+      leadStatuses: {
+        all: "Все",
+        new: "Новая",
+        in_progress: "В работе",
+        published: "В каталоге",
+        closed: "Закрыто",
+      },
+      leadTypes: {
+        all: "Все",
+        sell: "Продажа",
+        buy: "Подбор",
+      },
+      publishToCatalog: "В каталог",
+      leadsEmpty: "Заявок по выбранному фильтру пока нет",
+      managersTitle: "Официальные номера (анти-скам база)",
+      addManager: "Добавить менеджера",
+      saveManager: "Сохранить менеджера",
+      managerSaved: "Менеджер сохранён",
+      managerDeleted: "Менеджер удалён",
+      settingsRateTitle: "Курс валюты (USD → KGS)",
+      settingsRateDesc: "Влияет на отображение цен в сомах во всём каталоге.",
+      saveRate: "Сохранить курс",
+      rateSaved: "Курс обновлён",
+      backupTitle: "Резервная копия данных",
+      backupDesc: "Экспорт и импорт всего автопарка, заявок и менеджеров в JSON.",
+      exportJson: "Экспорт JSON",
+      importJson: "Импорт JSON",
+      importOk: "Данные успешно восстановлены",
+      importFail: "Некорректный JSON файл",
+      auditTitle: "Журнал последних действий",
       fields: {
         brand: "Марка",
         model: "Модель",
@@ -381,9 +640,17 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
         location: "Локация",
         status: "Статус",
         engine: "Двигатель",
+        transmission: "КПП",
+        drive: "Привод",
         mileage: "Пробег (км)",
+        color: "Цвет",
+        vin: "VIN",
+        manager: "Ответственный менеджер",
         customsCleared: "Растаможен в КР",
-        photoPreset: "Набор фото",
+        photoPreset: "Студийный пресет фото",
+        uploadPhotos: "Загрузить фото с устройства",
+        noteRu: "Комментарий эксперта (RU)",
+        noteKg: "Комментарий эксперта (KG)",
       },
     },
     whatsappMessage: (lot, title, year, price) =>
@@ -392,6 +659,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
   kg: {
     brandName: "Askar Auto",
     brandSub: "Бишкек • Ош",
+    submitRequest: "Өтүнмө калтыруу",
     searchPlaceholder: "Унаа, шаар же #AA-1042 издөө",
     searchShort: "Издөө",
     searchHint: "⌘K",
@@ -449,7 +717,7 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       origin: "Өлкө",
       location: "Шаар",
       budget: "Бюджет ($)",
-      anyBudget: "Баардык",
+      anyBudget: "Баары",
       upTo: (amount) => `${amount} чейин`,
       year: "Жыл",
       anyYear: "Баары",
@@ -469,9 +737,70 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       shareCollection: "Топтомду бөлүшүү",
       linkCopied: "Шилтеме көчүрүлдү",
       emptyTitle: "Суроо боюнча унаа табылган жок",
-      emptyDesc: "Чыпкаларды өзгөртүп же издөөнү тазалап көрүңүз.",
-      showAll: "Баардык унаалар",
+      emptyDesc: "Чыпкаларды өзгөртүңүз же буйрутма калтырыңыз.",
+      emptyRequestCta: "Буйрутма менен табуу",
+      showAll: "Бардык унаалар",
       favoritesOnly: "Тандалган",
+    },
+    catalogCta: {
+      sellTitle: "Унаа саткыңыз же таптыргыңыз келеби?",
+      sellDesc: "30 секундда өтүнмө калтырыңыз — менеджер байланышып, деталдарды тактап берет.",
+      sellBtn: "Унаа сатуу",
+      buyBtn: "Буйрутма берүү",
+    },
+    compare: {
+      add: "Салыштыруу",
+      added: "Салыштырууга кошулду",
+      removed: "Салыштыруудан өчүрүлдү",
+      limit: "Эң көп 3 унаа салыштырылат",
+      barLabel: (n) => `Салыштыруу · ${n}`,
+      openBtn: "Ачуу",
+      clearBtn: "Тазалоо",
+      modalTitle: "Унааларды салыштыруу",
+      bestPrice: "Эң жакшы баа",
+      lowestMileage: "Аз жүрүш",
+      openCar: "Ачуу",
+    },
+    request: {
+      title: "Askar Auto'го өтүнмө",
+      subtitle: "Менеджер байланышып, деталдарды тактайт жана жарыялоого жардам берет.",
+      tabSell: "Унаа сатуу",
+      tabBuy: "Унаа тандоо",
+      brandLabel: "Марка",
+      brandPlaceholder: "Toyota",
+      modelLabel: "Модель",
+      modelPlaceholder: "Camry 75",
+      yearLabel: "Жылы",
+      priceLabel: "Баасы ($)",
+      mileageLabel: "Жүрүшү, км",
+      desiredLabel: "Кандай унаа издейсиз",
+      desiredPlaceholder: "Мисалы: Camry 80 Hybrid же Palisade 2023",
+      originLabel: "Кайсы өлкөдөн",
+      originAny: "Маанилүү эмес",
+      originLocal: "КРда сатууда",
+      budgetLabel: "Бюджет",
+      cityLabel: "Шаар",
+      cityOther: "Башка",
+      photosLabel: "Сүрөт (милдеттүү эмес, 3кө чейин)",
+      photosHint: "Кийин WhatsApp'тан да жиберсе болот",
+      commentLabel: "Кыскача маалымат",
+      commentPlaceholderSell: "Комплектация, боёгу, шашылыштыгы...",
+      commentPlaceholderBuy: "Түсү, салону, жылы...",
+      nameLabel: "Атыңыз",
+      namePlaceholder: "Атыңызды жазыңыз",
+      phoneLabel: "Телефон / WhatsApp",
+      contactMethodLabel: "Кантип байланышалы",
+      contactCall: "Чалуу",
+      contactWhatsapp: "WhatsApp",
+      submitSell: "Жарыялоого жиберүү",
+      submitBuy: "Тандоо өтүнмөсүн жиберүү",
+      invalidPhone: "Туура телефон номурун жазыңыз",
+      requiredError: "Милдеттүү талааларды толтуруңуз",
+      cooldownError: (sec) => `Кайра жиберүү үчүн ${sec} сек. күтүңүз`,
+      successTitle: (code) => `${code} өтүнмөсү кабыл алынды`,
+      successDesc: "Askar Auto менеджери 15 мүнөттө байланышып, деталдарды тактайт.",
+      successWhatsapp: "Азыр WhatsApp'ка жазуу",
+      successDone: "Даяр",
     },
     card: {
       details: "Кененирээк",
@@ -518,10 +847,18 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
       copyVin: "Көчүрүү",
       vinCopied: "VIN көчүрүлдү",
       expertNoteTitle: "Askar Auto экспертинин белгиси",
+      inspectionTitle: "Текшерүү протоколу",
+      inspectionItems: [
+        "Юридикалык тазалык",
+        "Carfax / Encar текшерүү",
+        "Кузов жана боёк осмотру",
+        "Кыймылдаткыч диагностикасы",
+      ],
       managerTitle: "Расмий менеджер",
       verifiedManager: "Тастыкталган өкүл",
       writeWhatsapp: "WhatsApp'ка жазуу",
       call: "Чалуу",
+      requestCallback: "Кайра чалуу / видеообзор",
       verifyThisNumber: "Номурду базадан текшерүү",
       similarTitle: "Окшош унаалар сатууда",
       photoCount: (c, t) => `${c} / ${t}`,
@@ -545,28 +882,86 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
     },
     dock: {
       catalog: "Каталог",
+      request: "Өтүнмө",
       favorites: "Тандалган",
       verify: "Текшерүү",
     },
     footer: {
       rights: "Askar Auto · Расмий каталог",
-      officialLines: "Бишкек: +996 555 880 011 · Ош: +996 770 880 033",
-      adminLink: "Менеджер панели",
+      adminLink: "Башкаруу панели",
     },
     admin: {
-      title: "Менеджер панели",
-      subtitle: "Демо-режим: өзгөрүүлөр каталогдо дароо көрүнөт.",
-      backToCatalog: "Каталогго",
-      searchPlaceholder: "Модель же #AA-1042 издөө",
+      title: "Башкаруу панели",
+      subtitle: "Демо-режим: өзгөрүүлөр браузерде сакталып, каталогдо дароо көрүнөт.",
+      loginTitle: "Кызматкерлер үчүн кирүү",
+      loginSubtitle: "Автопаркка, өтүнмөлөргө, номур базасына жана жөндөөлөргө кирүү.",
+      loginUser: "Логин",
+      loginPass: "Сырсөз",
+      loginBtn: "Кирүү",
+      loginError: "Логин же сырсөз туура эмес",
+      demoOwner: "Демо: Жетекчи",
+      demoOsh: "Демо: Ош филиалы",
+      logout: "Чыгуу",
+      roleOwner: "Жетекчи",
+      roleManager: "Менеджер",
+      tabs: {
+        inventory: "Автопарк",
+        leads: "Өтүнмөлөр",
+        managers: "Менеджерлер",
+        settings: "Жөндөөлөр",
+      },
+      backToCatalog: "Каталог",
+      searchPlaceholder: "Модель, VIN же #AA-1042 издөө",
       addCar: "Унаа кошуу",
-      resetDemo: "Калыбына келтирүү",
+      editCar: "Оңдоо",
+      duplicateCar: "Көчүрмө",
+      deleteCar: "Өчүрүү",
+      confirmDelete: "Өчүрөбүзбү?",
+      activeValue: "Сатууда жана жолдогу сумма",
+      resetDemo: "Демону калыбына келтирүү",
+      resetConfirm: "Ырастоо",
       resetDone: "Демо-маалыматтар калыбына келтирилди",
       statusUpdated: "Статус жаңыртылды",
       priceUpdated: "Баа жаңыртылды",
-      carAdded: "Жаңы лот кошулду",
+      carAdded: "Лот каталогго кошулду",
+      carUpdated: "Өзгөрүүлөр сакталды",
+      carDeleted: "Лот өчүрүлдү",
+      carDuplicated: "Лоттун көчүрмөсү түзүлдү",
       save: "Сактоо",
       cancel: "Жокко чыгаруу",
       modalTitle: "Каталогго жаңы унаа",
+      editorEditTitle: "Лотту оңдоо",
+      editorLeadTitle: "Өтүнмөдөн жарыялоо",
+      leadStatuses: {
+        all: "Баары",
+        new: "Жаңы",
+        in_progress: "Иште",
+        published: "Каталогдо",
+        closed: "Жабык",
+      },
+      leadTypes: {
+        all: "Баары",
+        sell: "Сатуу",
+        buy: "Тандоо",
+      },
+      publishToCatalog: "Каталогго",
+      leadsEmpty: "Бул чыпка боюнча өтүнмө жок",
+      managersTitle: "Расмий номурлар (анти-скам базасы)",
+      addManager: "Менеджер кошуу",
+      saveManager: "Сактоо",
+      managerSaved: "Менеджер сакталды",
+      managerDeleted: "Менеджер өчүрүлдү",
+      settingsRateTitle: "Валюта курсу (USD → KGS)",
+      settingsRateDesc: "Каталогдогу баардык сом бааларына таасир этет.",
+      saveRate: "Курсту сактоо",
+      rateSaved: "Курс жаңыртылды",
+      backupTitle: "Маалыматтардын көчүрмөсү",
+      backupDesc: "JSON форматында экспорт жана импорт.",
+      exportJson: "JSON экспорт",
+      importJson: "JSON импорт",
+      importOk: "Маалыматтар калыбына келтирилди",
+      importFail: "Туура эмес JSON файл",
+      auditTitle: "Акыркы аракеттер журналы",
       fields: {
         brand: "Марка",
         model: "Модель",
@@ -576,9 +971,17 @@ export const DICTIONARY: Record<Lang, Dictionary> = {
         location: "Жайгашкан жери",
         status: "Статус",
         engine: "Кыймылдаткыч",
+        transmission: "КПП",
+        drive: "Тартуусу",
         mileage: "Жүрүшү (км)",
+        color: "Түсү",
+        vin: "VIN",
+        manager: "Жооптуу менеджер",
         customsCleared: "КРда бажыдан өткөн",
-        photoPreset: "Сүрөт топтому",
+        photoPreset: "Студиялык сүрөт топтому",
+        uploadPhotos: "Түзмөктөн сүрөт жүктөө",
+        noteRu: "Эксперттин белгиси (RU)",
+        noteKg: "Эксперттин белгиси (KG)",
       },
     },
     whatsappMessage: (lot, title, year, price) =>

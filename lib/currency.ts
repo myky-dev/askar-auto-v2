@@ -1,4 +1,5 @@
-export const USD_TO_KGS = 87.5;
+export const DEFAULT_USD_TO_KGS = 87.5;
+export const USD_TO_KGS = DEFAULT_USD_TO_KGS;
 
 export type Currency = "USD" | "KGS";
 export type Lang = "ru" | "kg";
@@ -15,15 +16,24 @@ export function formatUsd(usd: number): string {
   return `$${formatNumberSpaces(usd)}`;
 }
 
-export function formatKgs(usd: number, lang: Lang = "ru"): string {
-  const kgs = Math.round((usd * USD_TO_KGS) / 500) * 500;
-  const suffix = lang === "kg" ? "сом" : "сом";
-  return `${formatNumberSpaces(kgs)} ${suffix}`;
+export function formatKgs(
+  usd: number,
+  _lang: Lang = "ru",
+  rate: number = DEFAULT_USD_TO_KGS
+): string {
+  const safeRate = Number.isFinite(rate) && rate > 0 ? rate : DEFAULT_USD_TO_KGS;
+  const kgs = Math.round((usd * safeRate) / 500) * 500;
+  return `${formatNumberSpaces(kgs)} сом`;
 }
 
-export function getPricePair(usd: number, currency: Currency, lang: Lang = "ru") {
+export function getPricePair(
+  usd: number,
+  currency: Currency,
+  lang: Lang = "ru",
+  rate: number = DEFAULT_USD_TO_KGS
+) {
   const usdStr = formatUsd(usd);
-  const kgsStr = formatKgs(usd, lang);
+  const kgsStr = formatKgs(usd, lang, rate);
   if (currency === "KGS") {
     return {
       primary: kgsStr,

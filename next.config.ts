@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const isGithubPages = process.env.GITHUB_PAGES === "true";
-const basePath = isGithubPages ? "/askar-auto" : "";
+const basePath = isGithubPages ? "/askar-auto-v2" : "";
 
 const nextConfig: NextConfig = {
   output: "export",

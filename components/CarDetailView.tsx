@@ -12,28 +12,35 @@ import {
   Heart,
   Maximize2,
   Phone,
+  Scale,
   Share2,
   ShieldCheck,
+  Video,
   X,
 } from "lucide-react";
 import { getManagerById } from "@/data/managers";
 import { formatNumberSpaces, getPricePair } from "@/lib/currency";
 import { APPLE_SPRING, TAP_SCALE } from "@/lib/motion";
 import { assetUrl } from "@/lib/assets";
-import { useApp } from "./AppProvider";
+import { getCarHref, useApp } from "./AppProvider";
 import { VerifiedBadge, WhatsAppIcon } from "./BrandIcons";
 import { CarCard } from "./CarCard";
 
 export function CarDetailView({ id }: { id: string }) {
   const {
     cars,
+    managers,
+    exchangeRate,
     lang,
     currency,
     t,
     favorites,
     toggleFavorite,
+    compareIds,
+    toggleCompare,
     showToast,
     openVerifyModal,
+    openRequestModal,
   } = useApp();
 
   const car = useMemo(() => cars.find((c) => c.id === id) ?? null, [cars, id]);
@@ -104,10 +111,11 @@ export function CarDetailView({ id }: { id: string }) {
     );
   }
 
-  const manager = getManagerById(car.managerId);
+  const manager = getManagerById(car.managerId, managers);
   const title = `${car.brand} ${car.model}`;
-  const price = getPricePair(car.priceUsd, currency, lang);
+  const price = getPricePair(car.priceUsd, currency, lang, exchangeRate);
   const isFav = favorites.includes(car.id);
+  const isCompared = compareIds.includes(car.id);
 
   const locationLabel =
     car.location === "bishkek"
@@ -209,7 +217,7 @@ export function CarDetailView({ id }: { id: string }) {
           {prevCar && nextCar && orderedCars.length > 1 && (
             <div className="hidden md:flex items-center mr-1 gap-1">
               <Link
-                href={`/car/${prevCar.id}`}
+                href={getCarHref(prevCar.id)}
                 aria-label={t.prevLot}
                 title={`${t.prevLot}: ${prevCar.brand} ${prevCar.model}`}
                 className="w-8 h-8 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-[var(--border-card-hover)] inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
@@ -217,7 +225,7 @@ export function CarDetailView({ id }: { id: string }) {
                 <ChevronLeft strokeWidth={1.7} className="w-4 h-4" />
               </Link>
               <Link
-                href={`/car/${nextCar.id}`}
+                href={getCarHref(nextCar.id)}
                 aria-label={t.nextLot}
                 title={`${t.nextLot}: ${nextCar.brand} ${nextCar.model}`}
                 className="w-8 h-8 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-[var(--border-card-hover)] inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
@@ -227,6 +235,20 @@ export function CarDetailView({ id }: { id: string }) {
             </div>
           )}
 
+          <motion.button
+            type="button"
+            whileTap={TAP_SCALE}
+            onClick={() => toggleCompare(car.id)}
+            aria-label={t.compare.add}
+            title={t.compare.add}
+            className={`w-8 h-8 rounded-full border inline-flex items-center justify-center cursor-pointer transition-colors ${
+              isCompared
+                ? "bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] border-transparent"
+                : "bg-[var(--bg-card)] border-[var(--border-card)] hover:border-[var(--border-card-hover)] text-[var(--text-primary)]"
+            }`}
+          >
+            <Scale strokeWidth={1.65} className="w-3.5 h-3.5" />
+          </motion.button>
           <motion.button
             type="button"
             whileTap={TAP_SCALE}
@@ -631,7 +653,7 @@ export function CarDetailView({ id }: { id: string }) {
             </div>
           </div>
 
-          {/* Expert Note */}
+          {/* Expert Note + 4-Point Inspection Protocol */}
           <div className="showroom-card rounded-[26px] p-5 sm:p-6">
             <h2 className="font-display font-bold text-[15.5px] text-[var(--text-primary)]">
               {t.detail.expertNoteTitle}
@@ -639,6 +661,26 @@ export function CarDetailView({ id }: { id: string }) {
             <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
               {lang === "kg" ? car.expertNoteKg : car.expertNoteRu}
             </p>
+
+            <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)] mb-2.5">
+                {t.detail.inspectionTitle}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0">
+                {t.detail.inspectionItems.map((item) => (
+                  <div
+                    key={item}
+                    className="py-2 border-b border-[var(--border-hairline)] flex items-center gap-2.5 text-[13px] font-medium text-[var(--text-primary)]"
+                  >
+                    <Check
+                      strokeWidth={2.2}
+                      className="w-3.5 h-3.5 text-[#10B981] shrink-0"
+                    />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -776,12 +818,21 @@ export function CarDetailView({ id }: { id: string }) {
                     </motion.div>
                   )}
                 </AnimatePresence>
+                <motion.button
+                  type="button"
+                  whileTap={TAP_SCALE}
+                  onClick={() => openRequestModal("buy", car)}
+                  className="w-full h-10 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)] text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Video strokeWidth={1.65} className="w-3.5 h-3.5" />
+                  <span>{t.detail.requestCallback}</span>
+                </motion.button>
               </div>
 
               <button
                 type="button"
                 onClick={() => openVerifyModal(manager.phone)}
-                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] py-1.5 cursor-pointer transition-colors"
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] py-1.5 cursor-pointer transition-colors"
               >
                 <ShieldCheck strokeWidth={1.6} className="w-3.5 h-3.5 text-[#2563EB]" />
                 {t.detail.verifyThisNumber}

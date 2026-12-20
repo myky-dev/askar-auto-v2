@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Heart, Moon, Search, ShieldCheck, SlidersHorizontal, Sun } from "lucide-react";
+import { Heart, Moon, Plus, Search, ShieldCheck, SlidersHorizontal, Sun } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { VerifiedBadge } from "./BrandIcons";
 import { CommandSearch } from "./CommandSearch";
@@ -24,6 +24,7 @@ export function FloatingHeader() {
     toggleFavoritesOnly,
     setSearchQuery,
     openVerifyModal,
+    openRequestModal,
   } = useApp();
 
   const pathname = usePathname();
@@ -218,15 +219,27 @@ export function FloatingHeader() {
                 )}
               </motion.button>
 
-              {/* Restrained Anti-Scam Verification Pill */}
+              {/* Restrained Anti-Scam Verification Ghost Button */}
               <motion.button
                 type="button"
                 whileTap={TAP_SCALE}
                 onClick={() => openVerifyModal("")}
-                className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--bg-card)]/75 hover:bg-[var(--bg-card)] border border-[var(--border-card-hover)] text-[var(--text-primary)] text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap cursor-pointer transition-colors"
+                title={t.verifyPhone}
+                className="ml-0.5 flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-control)] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-colors"
               >
-                <ShieldCheck strokeWidth={1.7} className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                <span>{t.verifyPhone}</span>
+                <ShieldCheck strokeWidth={1.65} className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                <span>{t.verifyShort}</span>
+              </motion.button>
+
+              {/* Single Primary Conversion Pill */}
+              <motion.button
+                type="button"
+                whileTap={TAP_SCALE}
+                onClick={() => openRequestModal("sell")}
+                className="ml-1 flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap cursor-pointer hover:opacity-90 transition-opacity"
+              >
+                <Plus strokeWidth={2.1} className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.submitRequest}</span>
               </motion.button>
             </div>
 
